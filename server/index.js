@@ -21,6 +21,11 @@ app.get('/api/health', async (req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api', require('./routes/checkout'));
+app.use('/api/orders', require('./routes/orders'));
+app.use('/api/messages', require('./routes/messages'));
+app.use('/api/bundles', require('./routes/bundles'));
+app.use('/api/products', require('./routes/bundles')); // only for /:id/frequently-bought
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
