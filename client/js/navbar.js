@@ -1,52 +1,212 @@
-import { getRole, isLoggedIn, logout } from './auth.js';
+// js/navbar.js
+// Injects the shared Jontro navbar into <div id="navbar"></div>
+// and the shared footer into <div id="footer"></div> on every page.
+
+import { api } from './api.js';
+import { isLoggedIn, getRole, logout } from './auth.js';
+
+function getCurrentPage() {
+  const path = window.location.pathname;
+  const file = path.substring(path.lastIndexOf('/') + 1);
+  return file || 'index.html';
+}
+
+function navLinkClass(target, activePage) {
+  const isActive = target === activePage;
+  return isActive
+    ? 'text-blue-700 font-semibold transition-colors'
+    : 'text-slate-600 hover:text-slate-900 font-medium transition-colors';
+}
+
+/**
+ * Fetch live cart item count from GET /cart (returns 0 if logged out or server unreachable).
+ */
+export async function updateCartBadge() {
+  const badges = document.querySelectorAll('[data-cart-count]');
+  if (!badges.length) return;
+
+  if (!isLoggedIn()) {
+    badges.forEach((el) => (el.textContent = '0'));
+    return;
+  }
+
+  try {
+    const cart = await api('/cart');
+    const items = (cart && cart.items) || [];
+    const totalQty = items.reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    badges.forEach((el) => (el.textContent = String(totalQty)));
+  } catch {
+    badges.forEach((el) => (el.textContent = '0'));
+  }
+}
 
 export function renderNavbar() {
-  const container = document.getElementById('navbar');
-  if (!container) return;
+  const mount = document.getElementById('navbar');
+  if (!mount) return;
 
+  const activePage = getCurrentPage();
   const loggedIn = isLoggedIn();
-  const seller = getRole() === 'seller';
-  container.innerHTML = `
-    <nav class="bg-white border-b border-slate-200">
-      <div class="mx-auto max-w-6xl p-4 flex items-center justify-between gap-4">
-        <a href="index.html" class="flex items-center gap-2 font-bold text-slate-900">
-          <span class="flex h-8 w-8 items-center justify-center rounded-md bg-slate-900 text-sm text-white">J</span>
-          <span>Jontro</span>
+  const role = getRole();
+
+  const authLinksDesktop = loggedIn
+    ? `
+      <a href="orders.html" class="text-sm ${navLinkClass('orders.html', activePage)}">Orders</a>
+      <a href="messages.html" class="text-sm ${navLinkClass('messages.html', activePage)}">Messages</a>
+      ${role === 'seller' ? `
+        <a href="seller.html" class="text-sm ${navLinkClass('seller.html', activePage)}">Seller Dashboard</a>
+        <a href="bundle.html" class="text-sm ${navLinkClass('bundle.html', activePage)}">Bundles</a>
+      ` : ''}
+      <a href="profile.html" class="text-sm ${navLinkClass('profile.html', activePage)}">Profile</a>
+      <button type="button" id="logout-btn" class="text-sm font-medium text-slate-600 hover:text-red-600 transition-colors">Logout</button>
+    `
+    : `
+      <a href="login.html" class="text-sm ${navLinkClass('login.html', activePage)}">Sign in</a>
+      <a href="register.html" class="text-sm ${navLinkClass('register.html', activePage)}">Register</a>
+    `;
+
+  const authLinksMobile = loggedIn
+    ? `
+      <a href="orders.html" class="block py-2 text-sm ${navLinkClass('orders.html', activePage)}">Orders</a>
+      <a href="messages.html" class="block py-2 text-sm ${navLinkClass('messages.html', activePage)}">Messages</a>
+      ${role === 'seller' ? `
+        <a href="seller.html" class="block py-2 text-sm ${navLinkClass('seller.html', activePage)}">Seller Dashboard</a>
+        <a href="bundle.html" class="block py-2 text-sm ${navLinkClass('bundle.html', activePage)}">Bundles</a>
+      ` : ''}
+      <a href="profile.html" class="block py-2 text-sm ${navLinkClass('profile.html', activePage)}">Profile</a>
+      <button type="button" id="logout-btn-mobile" class="block w-full text-left py-2 text-sm font-medium text-slate-600 hover:text-red-600">Logout</button>
+    `
+    : `
+      <a href="login.html" class="block py-2 text-sm ${navLinkClass('login.html', activePage)}">Sign in</a>
+      <a href="register.html" class="block py-2 text-sm ${navLinkClass('register.html', activePage)}">Register</a>
+    `;
+
+  mount.innerHTML = `
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <!-- Brand -->
+        <a href="index.html" class="flex items-center gap-2.5 shrink-0">
+          <span class="w-7 h-7 rounded-md bg-slate-900 flex items-center justify-end pr-1.5" aria-hidden="true">
+            <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+          </span>
+          <span class="text-base font-bold tracking-tight text-slate-900">Jontro</span>
         </a>
-        <button id="menu-button" class="md:hidden rounded-lg border border-slate-300 px-3 py-2 text-slate-700" aria-label="Toggle menu">Menu</button>
-        <div id="menu-links" class="hidden md:flex md:flex-wrap md:items-center md:justify-end md:gap-4 text-sm text-slate-600">
-          <a class="hover:text-slate-900" href="index.html">Home</a>
-          <a class="hover:text-slate-900" href="products.html">Products</a>
-          <a class="hover:text-slate-900" href="cart.html">Cart</a>
-          <a class="hover:text-slate-900" href="orders.html">Orders</a>
-          <a class="hover:text-slate-900" href="messages.html">Messages</a>
-          ${loggedIn ? `
-            <a class="hover:text-slate-900" href="profile.html">Profile</a>
-            ${seller ? '<a class="hover:text-slate-900" href="seller.html">Seller Dashboard</a>' : ''}
-            ${seller ? '<a class="hover:text-slate-900" href="bundle.html">Bundles</a>' : ''}
-            <button id="logout-button" class="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">Logout</button>
-          ` : `
-            <a class="rounded-lg px-3 py-2 font-medium hover:text-slate-900" href="login.html">Login</a>
-            <a class="bg-slate-900 text-white rounded-lg px-4 py-2 font-medium hover:bg-slate-800" href="register.html">Register</a>
-          `}
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center gap-6" aria-label="Main navigation">
+          <a href="products.html" class="text-sm ${navLinkClass('products.html', activePage)}">Catalog</a>
+          <a href="setup-studio.html" class="text-sm ${navLinkClass('setup-studio.html', activePage)}">Setup Studio</a>
+          <a href="index.html#delivery" class="text-sm text-slate-600 hover:text-slate-900 font-medium transition-colors">Delivery</a>
+          ${authLinksDesktop}
+        </nav>
+
+        <!-- Right Controls -->
+        <div class="hidden md:flex items-center gap-3">
+          <form id="nav-search-form" class="relative">
+            <input
+              type="search"
+              name="search"
+              placeholder="Search gear..."
+              class="w-36 lg:w-44 h-9 rounded-full bg-slate-100 border border-slate-200 px-3.5 text-xs text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+            />
+          </form>
+          <a
+            href="cart.html"
+            class="h-9 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0"
+          >
+            <span>Cart (<span data-cart-count>0</span>)</span>
+          </a>
+        </div>
+
+        <!-- Mobile Controls -->
+        <div class="flex md:hidden items-center gap-2">
+          <a
+            href="cart.html"
+            class="h-8 px-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold inline-flex items-center"
+          >
+            Cart (<span data-cart-count>0</span>)
+          </a>
+          <button
+            type="button"
+            id="mobile-menu-btn"
+            aria-label="Toggle menu"
+            aria-expanded="false"
+            class="h-9 w-9 rounded-lg border border-slate-200 inline-flex items-center justify-center text-slate-700 hover:bg-slate-100"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
         </div>
       </div>
-    </nav>`;
 
-  const button = document.getElementById('menu-button');
-  const links = document.getElementById('menu-links');
-  button.addEventListener('click', () => {
-    links.classList.toggle('hidden');
-    links.classList.toggle('absolute');
-    links.classList.toggle('left-0');
-    links.classList.toggle('right-0');
-    links.classList.toggle('top-16');
-    links.classList.toggle('flex');
-    links.classList.toggle('flex-col');
-    links.classList.toggle('bg-white');
-    links.classList.toggle('p-4');
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 pb-4 pt-3">
+        <form id="nav-search-form-mobile" class="mb-3">
+          <input
+            type="search"
+            name="search"
+            placeholder="Search gear..."
+            class="w-full h-10 rounded-lg bg-slate-100 border border-slate-200 px-3.5 text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:outline-none"
+          />
+        </form>
+        <nav class="flex flex-col divide-y divide-slate-100" aria-label="Mobile navigation">
+          <a href="index.html" class="block py-2 text-sm ${navLinkClass('index.html', activePage)}">Home</a>
+          <a href="products.html" class="block py-2 text-sm ${navLinkClass('products.html', activePage)}">Catalog</a>
+          <a href="setup-studio.html" class="block py-2 text-sm ${navLinkClass('setup-studio.html', activePage)}">Setup Studio</a>
+          <a href="index.html#delivery" class="block py-2 text-sm text-slate-600 font-medium">Delivery</a>
+          ${authLinksMobile}
+        </nav>
+      </div>
+    </header>
+  `;
+
+  // Wire up mobile menu toggle
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  if (menuBtn && mobileMenu) {
+    menuBtn.addEventListener('click', () => {
+      const isHidden = mobileMenu.classList.toggle('hidden');
+      menuBtn.setAttribute('aria-expanded', String(!isHidden));
+    });
+  }
+
+  // Wire up search bars
+  ['nav-search-form', 'nav-search-form-mobile'].forEach((id) => {
+    const form = document.getElementById(id);
+    if (!form) return;
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = (form.elements.search.value || '').trim();
+      window.location.href = q ? `products.html?search=${encodeURIComponent(q)}` : 'products.html';
+    });
   });
 
-  const logoutButton = document.getElementById('logout-button');
-  if (logoutButton) logoutButton.addEventListener('click', logout);
+  // Wire up logout buttons
+  ['logout-btn', 'logout-btn-mobile'].forEach((id) => {
+    const btn = document.getElementById(id);
+    if (btn) btn.addEventListener('click', () => logout('login.html'));
+  });
+
+  // Update cart badge count
+  updateCartBadge();
 }
+
+export function renderFooter() {
+  const mount = document.getElementById('footer');
+  if (!mount) return;
+
+  mount.innerHTML = `
+    <footer class="bg-white border-t border-slate-200 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+        <p>Jontro.bd · Bangladeshi desk gear &amp; studio hardware marketplace</p>
+        <p>bKash · Nagad · SSLCommerz · Cash on Delivery · Dhaka 24–48h</p>
+      </div>
+    </footer>
+  `;
+}
+
+// Auto-render on module load
+renderNavbar();
+renderFooter();

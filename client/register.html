@@ -1,36 +1,131 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Register</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create account — Jontro</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900">
+<body class="min-h-screen flex flex-col">
   <div id="navbar"></div>
-  <main class="mx-auto max-w-5xl p-4 py-10 md:py-16">
-    <div class="grid md:grid-cols-2 gap-8 items-center">
-      <section>
-        <h1 class="text-4xl font-bold leading-tight md:text-5xl">One account for shoppers &amp; verified BD sellers.</h1>
-        <p class="mt-4 max-w-md text-slate-500">Buy with confidence, manage your shop, and stay connected in one simple place.</p>
-      </section>
-      <form id="register-form" novalidate class="grid gap-4 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
-        <div class="grid grid-cols-2 border-b border-slate-200 text-sm">
-          <a href="login.html" class="pb-3 text-center font-medium text-slate-500 hover:text-slate-900">Login</a>
-          <a href="register.html" class="border-b-2 border-blue-600 pb-3 text-center font-medium text-slate-900">Register</a>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 flex items-center">
+    <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+      <!-- Left Info Copy -->
+      <div class="lg:col-span-6">
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-5">
+          Public access · Role-based sign up
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.1] mb-5">
+          Join Bangladesh's desk-gear marketplace.
+        </h1>
+        <p class="text-sm sm:text-base text-slate-500 leading-relaxed max-w-lg">
+          Create a customer account to build desk kits, track orders, and message sellers — or register as a seller to list verified studio hardware.
+        </p>
+      </div>
+
+      <!-- Right Auth Card -->
+      <div class="lg:col-span-6 flex justify-center lg:justify-end">
+        <div class="jontro-card p-6 sm:p-8 w-full max-w-md shadow-sm">
+          <h2 class="text-xl font-bold tracking-tight text-slate-900 mb-5">Create your Jontro account</h2>
+
+          <!-- Role Toggle -->
+          <div class="grid grid-cols-2 p-1 rounded-lg bg-slate-100 mb-5" role="tablist" aria-label="Account role">
+            <button
+              type="button"
+              data-role="customer"
+              class="role-tab h-9 rounded-md bg-white shadow-sm text-xs font-bold text-slate-900 transition"
+            >
+              Customer
+            </button>
+            <button
+              type="button"
+              data-role="seller"
+              class="role-tab h-9 rounded-md text-xs font-semibold text-slate-500 hover:text-slate-900 transition"
+            >
+              Seller
+            </button>
+          </div>
+
+          <form id="register-form" novalidate class="space-y-3.5">
+            <div>
+              <label for="name" class="block text-xs font-medium text-slate-600 mb-1">Full name</label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                placeholder="Shakib Ahmed"
+                class="w-full h-10 rounded-lg bg-slate-50 border border-slate-300 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+              />
+              <p id="name-error" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div>
+              <label for="email" class="block text-xs font-medium text-slate-600 mb-1">Email address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="you@jontro.bd"
+                class="w-full h-10 rounded-lg bg-slate-50 border border-slate-300 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+              />
+              <p id="email-error" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div>
+              <label for="password" class="block text-xs font-medium text-slate-600 mb-1">Password (min 8 characters)</label>
+              <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="••••••••"
+                class="w-full h-10 rounded-lg bg-slate-50 border border-slate-300 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+              />
+              <p id="password-error" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div>
+              <label for="confirm-password" class="block text-xs font-medium text-slate-600 mb-1">Confirm password</label>
+              <input
+                type="password"
+                id="confirm-password"
+                name="confirmPassword"
+                placeholder="••••••••"
+                class="w-full h-10 rounded-lg bg-slate-50 border border-slate-300 px-3.5 text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:border-blue-600 focus:outline-none transition"
+              />
+              <p id="confirm-error" class="hidden text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <p id="form-error" class="hidden text-xs font-medium text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2"></p>
+
+            <button
+              type="submit"
+              id="submit-btn"
+              class="w-full h-11 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-60 text-white text-sm font-semibold transition mt-1"
+            >
+              Create account
+            </button>
+
+            <a
+              href="login.html"
+              class="w-full h-10 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold inline-flex items-center justify-center transition"
+            >
+              Already have an account? Sign in
+            </a>
+          </form>
+
+          <p class="mt-4 text-[11px] font-semibold text-emerald-700">
+            Passwords hashed with bcrypt · HTTPS TLS 1.3 protected.
+          </p>
         </div>
-        <h2 class="text-xl font-bold">Create your account</h2>
-        <div><label class="block text-sm font-medium" for="name">Name</label><input id="name" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><p id="name-error" class="text-sm text-red-600"></p></div>
-        <div><label class="block text-sm font-medium" for="email">Email</label><input id="email" type="email" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><p id="email-error" class="text-sm text-red-600"></p></div>
-        <div><label class="block text-sm font-medium" for="role">Role</label><select id="role" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><option value="customer">Customer</option><option value="seller">Seller</option></select><p id="role-error" class="text-sm text-red-600"></p></div>
-        <div><label class="block text-sm font-medium" for="password">Password</label><input id="password" type="password" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><p id="password-error" class="text-sm text-red-600"></p></div>
-        <div><label class="block text-sm font-medium" for="confirm-password">Confirm password</label><input id="confirm-password" type="password" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><p id="confirm-error" class="text-sm text-red-600"></p></div>
-        <p id="register-error" class="text-red-600" role="alert"></p>
-        <p id="register-success" class="text-green-600" role="status"></p>
-        <button class="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Register</button>
-      </form>
+      </div>
     </div>
   </main>
+
+  <div id="footer"></div>
+
+  <script type="module" src="js/navbar.js"></script>
   <script type="module" src="js/register.js"></script>
 </body>
 </html>
