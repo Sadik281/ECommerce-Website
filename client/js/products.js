@@ -3,8 +3,10 @@
 
 import { api } from './api.js';
 import { renderProductCard, wireAddToCartButtons } from './product-card.js';
+import { loadCatalog } from './shop-api.js';
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 12;
+let renderRequest = 0;
 
 const gridEl = document.getElementById('catalog-grid');
 const statusEl = document.getElementById('catalog-status');
@@ -30,7 +32,8 @@ function readStateFromURL() {
     minRating: params.get('minRating') || '',
     inStock: params.get('inStock') === '1',
     sort: params.get('sort') || 'top-rated',
-    page: Math.max(1, Number(params.get('page')) || 1),
+    page: Number.isSafeInteger(Number(params.get('page'))) && Number(params.get('page')) > 0
+      ? Number(params.get('page')) : 1,
   };
 }
 
@@ -99,17 +102,18 @@ async function fetchAndRender(state) {
   gridEl.innerHTML = '';
   showStatus('Loading...');
 
-  // Send supported filter parameters to GET /products
-  const apiParams = new URLSearchParams();
-  if (state.search) apiParams.set('search', state.search);
-  if (state.category) apiParams.set('category', state.category);
-  if (state.minPrice) apiParams.set('minPrice', state.minPrice);
-  if (state.maxPrice) apiParams.set('maxPrice', state.maxPrice);
-  apiParams.set('page', String(state.page));
+  const request = ++renderRequest;
+  prevBtn.disabled = true;
+  nextBtn.disabled = true;
 
   try {
-    const data = await api(`/products?${apiParams.toString()}`);
-    let list = Array.isArray(data) ? data : data.products || [];
+    let list = await loadCatalog({
+      search: state.search,
+      categories: state.category.split(',').filter(Boolean),
+      minPrice: state.minPrice,
+      maxPrice: state.maxPrice,
+    });
+    if (request !== renderRequest) return;
 
     // Client-side refinements (rating & availability)
     if (state.minRating) {
@@ -134,11 +138,12 @@ async function fetchAndRender(state) {
     const totalCount = list.length;
     const totalPages = Math.max(1, Math.ceil(totalCount / PAGE_SIZE));
     const safePage = Math.min(state.page, totalPages);
+    if (safePage !== state.page) writeStateToURL({ ...state, page: safePage });
     const start = (safePage - 1) * PAGE_SIZE;
     const pageItems = list.slice(start, start + PAGE_SIZE);
 
     if (subtitleEl) {
-      subtitleEl.textContent = `${totalCount} verified desk tools across verified BD sellers (Dhaka, Ctg, Sylhet).`;
+      subtitleEl.textContent = `${totalCount} products match your filters.`;
     }
 
     pageIndicator.textContent = `Page ${safePage} of ${totalPages}`;
@@ -154,6 +159,7 @@ async function fetchAndRender(state) {
     gridEl.innerHTML = pageItems.map(renderProductCard).join('');
     wireAddToCartButtons(gridEl);
   } catch (err) {
+    if (request !== renderRequest) return;
     showStatus(err.message || 'Cannot reach server.', true);
     prevBtn.disabled = true;
     nextBtn.disabled = true;

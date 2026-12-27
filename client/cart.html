@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shopping cart — Jontro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar"></div>
+  <main class="shop-main">
+    <div class="shop-heading"><p class="shop-eyebrow">Your basket</p><h1>Shopping cart</h1><p>Review your items before checkout.</p></div>
+    <p id="shop-status" class="shop-status" role="status">Loading your cart…</p>
+    <div id="cart-layout" class="shop-layout" hidden>
+      <section id="cart-items" class="shop-stack" aria-label="Cart items"></section>
+      <aside class="shop-panel shop-summary"><h2>Order summary</h2><div class="shop-row"><span>Items total</span><strong id="cart-total"></strong></div><p class="shop-muted">Shipping details are entered at checkout.</p><a class="shop-primary" href="checkout.html">Continue to checkout</a><a class="shop-secondary" href="products.html">Continue shopping</a></aside>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/cart.js"></script>
+</body>
+</html>

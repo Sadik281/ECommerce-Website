@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order confirmation — Jontro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar"></div>
+  <main class="shop-main">
+    <section class="shop-panel shop-confirm">
+      <p class="shop-eyebrow">Order confirmation</p><h1>Thank you for your order</h1>
+      <p id="shop-status" class="shop-status" role="status">Loading confirmation…</p>
+      <div id="confirmation-info" hidden><p id="confirmation-summary"></p><div class="shop-actions"><a id="order-link" class="shop-primary" href="orders.html">View order</a><a class="shop-secondary" href="orders.html">Order history</a><a class="shop-secondary" href="products.html">Continue shopping</a></div></div>
+    </section>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/confirmation.js"></script>
+</body>
+</html>

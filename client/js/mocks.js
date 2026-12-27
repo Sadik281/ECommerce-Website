@@ -1,6 +1,6 @@
 // js/mocks.js
 // Sample Jontro desk-gear data used only when MOCK = true in js/api.js.
-// Does NOT use localStorage for cart or products (uses in-memory state only).
+// Demo cart and orders persist in this browser tab across page navigation.
 
 export const MOCK_PRODUCTS = [
   {
@@ -167,11 +167,25 @@ export const MOCK_PRODUCTS = [
   },
 ];
 
-// In-memory mock cart (resets on page reload because we never store cart in localStorage)
-let mockCartItems = [
+// Demo cart, stock and orders persist in this browser tab.
+const savedStock = JSON.parse(sessionStorage.getItem('jontro-demo-stock') || '{}');
+for (const product of MOCK_PRODUCTS) {
+  if (savedStock[product.id] !== undefined) product.stock = savedStock[product.id];
+}
+const defaultCart = [
   { product_id: 1, quantity: 1 },
   { product_id: 2, quantity: 1 },
 ];
+let mockCartItems = JSON.parse(sessionStorage.getItem('jontro-demo-cart') || 'null') || defaultCart;
+let mockOrders = JSON.parse(sessionStorage.getItem('jontro-demo-orders') || '[]');
+
+function saveDemo() {
+  sessionStorage.setItem('jontro-demo-cart', JSON.stringify(mockCartItems));
+  sessionStorage.setItem('jontro-demo-orders', JSON.stringify(mockOrders));
+  sessionStorage.setItem('jontro-demo-stock', JSON.stringify(
+    Object.fromEntries(MOCK_PRODUCTS.map((product) => [product.id, product.stock]))
+  ));
+}
 
 function buildCartResponse() {
   const items = mockCartItems
@@ -238,15 +252,13 @@ export async function handleMockRequest(path, options = {}) {
     let list = [...MOCK_PRODUCTS];
     const search = (url.searchParams.get('search') || '').trim().toLowerCase();
     const category = (url.searchParams.get('category') || '').trim();
-    const minPrice = Number(url.searchParams.get('minPrice')) || 0;
-    const maxPrice = Number(url.searchParams.get('maxPrice')) || 0;
+    const minPrice = url.searchParams.get('minPrice');
+    const maxPrice = url.searchParams.get('maxPrice');
 
     if (search) {
       list = list.filter(
         (p) =>
-          p.name.toLowerCase().includes(search) ||
-          p.category.toLowerCase().includes(search) ||
-          (p.spec || '').toLowerCase().includes(search)
+          p.name.toLowerCase().includes(search)
       );
     }
 
@@ -255,10 +267,11 @@ export async function handleMockRequest(path, options = {}) {
       list = list.filter((p) => cats.includes(p.category.toLowerCase()));
     }
 
-    if (minPrice > 0) list = list.filter((p) => p.price >= minPrice);
-    if (maxPrice > 0) list = list.filter((p) => p.price <= maxPrice);
+    if (minPrice !== null && minPrice !== '') list = list.filter((p) => p.price >= Number(minPrice));
+    if (maxPrice !== null && maxPrice !== '') list = list.filter((p) => p.price <= Number(maxPrice));
 
-    return list;
+    const page = Math.max(1, Number(url.searchParams.get('page')) || 1);
+    return list.slice((page - 1) * 12, page * 12);
   }
 
   // Frequently bought together
@@ -282,35 +295,84 @@ export async function handleMockRequest(path, options = {}) {
     return buildCartResponse();
   }
 
-  if (pathname === '/cart/items' && method === 'POST') {
-    const pid = Number(body.product_id);
-    const qty = Math.max(1, Number(body.quantity) || 1);
+  if (pathname === '/cart' && method === 'POST') {
+    const pid = Number(body.productId);
+    const qty = Number(body.quantity);
+    const product = MOCK_PRODUCTS.find((p) => p.id === pid);
     const existing = mockCartItems.find((i) => i.product_id === pid);
+    if (!product) throw new Error('Product not found');
+    if (!Number.isInteger(qty) || qty < 1) throw new Error('Invalid quantity');
+    if ((existing?.quantity || 0) + qty > product.stock) throw new Error('Insufficient product stock');
     if (existing) {
       existing.quantity += qty;
     } else {
       mockCartItems.push({ product_id: pid, quantity: qty });
     }
-    return buildCartResponse();
+    saveDemo();
+    return { message: 'Cart updated successfully' };
   }
 
-  const cartItemMatch = pathname.match(/^\/cart\/items\/(\d+)$/);
+  const cartItemMatch = pathname.match(/^\/cart\/(\d+)$/);
   if (cartItemMatch && method === 'PUT') {
     const pid = Number(cartItemMatch[1]);
     const qty = Number(body.quantity) || 0;
-    if (qty <= 0) {
-      mockCartItems = mockCartItems.filter((i) => i.product_id !== pid);
-    } else {
-      const existing = mockCartItems.find((i) => i.product_id === pid);
-      if (existing) existing.quantity = qty;
-    }
-    return buildCartResponse();
+    const existing = mockCartItems.find((i) => i.product_id === pid);
+    const product = MOCK_PRODUCTS.find((p) => p.id === pid);
+    if (!existing || !product) throw new Error('Cart item not found');
+    if (!Number.isInteger(qty) || qty < 1 || qty > product.stock) throw new Error('Insufficient product stock');
+    existing.quantity = qty;
+    saveDemo();
+    return { message: 'Cart item updated successfully' };
   }
 
   if (cartItemMatch && method === 'DELETE') {
     const pid = Number(cartItemMatch[1]);
     mockCartItems = mockCartItems.filter((i) => i.product_id !== pid);
-    return buildCartResponse();
+    saveDemo();
+    return { message: 'Cart item removed successfully' };
+  }
+
+  if (pathname === '/checkout' && method === 'POST') {
+    if (![body.name, body.address, body.city, body.postal_code].every((v) => String(v || '').trim())) {
+      throw new Error('Shipping details are required');
+    }
+    const cart = buildCartResponse();
+    if (!cart.items.length) throw new Error('Cart is empty');
+    for (const item of cart.items) {
+      if (item.quantity > item.stock) throw new Error('Not enough stock for ' + item.name);
+    }
+    const id = Math.max(0, ...mockOrders.map((order) => order.id)) + 1;
+    const now = new Date().toISOString();
+    mockOrders.unshift({
+      id, total: Number(cart.total.toFixed(2)), status: 'Placed', created_at: now,
+      shipping_name: body.name, shipping_address: body.address, city: body.city,
+      postal_code: body.postal_code,
+      items: cart.items.map((item) => ({ name: item.name, quantity: item.quantity, unit_price: item.price })),
+      status_events: [{ status: 'Placed', changed_at: now }],
+    });
+    for (const item of cart.items) {
+      MOCK_PRODUCTS.find((product) => product.id === item.product_id).stock -= item.quantity;
+    }
+    mockCartItems = [];
+    saveDemo();
+    return { orderId: id };
+  }
+
+  if (pathname === '/orders' && method === 'GET') {
+    return mockOrders.map(({ id, total, status, created_at }) => ({ id, total, status, created_at }));
+  }
+  const orderMatch = pathname.match(/^\/orders\/(\d+)(\/pay)?$/);
+  if (orderMatch) {
+    const order = mockOrders.find((entry) => entry.id === Number(orderMatch[1]));
+    if (!order) throw new Error('Order not found');
+    if (!orderMatch[2] && method === 'GET') return order;
+    if (orderMatch[2] && method === 'POST') {
+      if (order.status !== 'Placed') throw new Error('Order already paid');
+      order.status = 'Paid';
+      order.status_events.push({ status: 'Paid', changed_at: new Date().toISOString() });
+      saveDemo();
+      return { orderId: order.id, status: 'Paid', message: 'Order paid successfully.' };
+    }
   }
 
   return { message: 'Mock endpoint not implemented' };

@@ -4,6 +4,8 @@
 import { api, formatBDT, showToast } from './api.js';
 import { isLoggedIn } from './auth.js';
 import { updateCartBadge } from './navbar.js';
+import { addCartItem, escapeText } from './shop-api.js';
+import { productArt, wireProductImages } from './product-art.js';
 
 const CATEGORY_TINTS = {
   Keyboards: 'bg-indigo-50/75',
@@ -42,8 +44,8 @@ export function renderProductCard(product) {
   const spec = product.spec || 'Verified BD';
 
   const media = product.image_url
-    ? `<img src="${product.image_url}" alt="${product.name}" class="w-full h-full object-cover rounded-lg" />`
-    : `<div class="w-24 h-12 rounded-md bg-slate-300/75"></div>`;
+    ? `<img src="${escapeText(product.image_url)}" alt="${escapeText(product.name)}" data-art-category="${escapeText(product.category)}" class="w-full h-full object-cover rounded-lg" />`
+    : productArt(product);
 
   return `
     <article class="jontro-card jontro-card-hover p-4 flex flex-col">
@@ -88,6 +90,7 @@ export function renderProductCard(product) {
  */
 export function wireAddToCartButtons(container) {
   if (!container) return;
+  wireProductImages(container);
   container.querySelectorAll('[data-add-to-cart]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const productId = Number(btn.getAttribute('data-add-to-cart'));
@@ -106,10 +109,7 @@ export function wireAddToCartButtons(container) {
       btn.textContent = 'Adding...';
 
       try {
-        await api('/cart/items', {
-          method: 'POST',
-          body: JSON.stringify({ product_id: productId, quantity: 1 }),
-        });
+        await addCartItem(productId);
         await updateCartBadge();
         showToast('Added to cart!');
       } catch (err) {

@@ -4,6 +4,7 @@
 import { api, showToast } from './api.js';
 import { isLoggedIn } from './auth.js';
 import { updateCartBadge } from './navbar.js';
+import { addCartItem } from './shop-api.js';
 import { renderProductCard, wireAddToCartButtons } from './product-card.js';
 
 const gridEl = document.getElementById('featured-grid');
@@ -95,10 +96,7 @@ if (addHeroKitBtn) {
 
     try {
       for (const productId of kitIds) {
-        await api('/cart/items', {
-          method: 'POST',
-          body: JSON.stringify({ product_id: productId, quantity: 1 }),
-        });
+        await addCartItem(productId);
       }
       await updateCartBadge();
       showToast('Desk kit added to cart!');

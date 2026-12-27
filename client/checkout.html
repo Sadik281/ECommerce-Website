@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout — Jontro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar"></div>
+  <main class="shop-main">
+    <div class="shop-heading"><p class="shop-eyebrow">Checkout</p><h1>Shipping details</h1><p>Enter the delivery address for your order.</p></div>
+    <p id="shop-status" class="shop-status" role="status">Loading checkout…</p>
+    <div id="checkout-layout" class="shop-layout" hidden>
+      <form id="checkout-form" class="shop-panel shop-form">
+        <h2>Delivery information</h2>
+        <label>Full name<input name="name" autocomplete="name" maxlength="100" required></label>
+        <label>Shipping address<textarea name="address" autocomplete="street-address" maxlength="255" rows="3" required></textarea></label>
+        <div class="shop-fields"><label>City<input name="city" autocomplete="address-level2" maxlength="80" required></label><label>Postal code<input name="postal_code" autocomplete="postal-code" maxlength="20" required></label></div>
+        <p id="form-error" class="shop-error" role="alert" hidden></p>
+        <button class="shop-primary" type="submit" id="place-order">Place order</button>
+        <a class="shop-secondary" href="cart.html">Back to cart</a>
+      </form>
+      <aside class="shop-panel shop-summary"><h2>Order summary</h2><div id="checkout-items" class="shop-stack"></div><div class="shop-row"><span>Total</span><strong id="checkout-total"></strong></div></aside>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/checkout.js"></script>
+</body>
+</html>
