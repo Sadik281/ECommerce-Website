@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Setup Studio Builder — Jontro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar"></div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-10">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900 mb-1">Setup Studio Builder</h1>
+        <p class="text-xs sm:text-sm text-slate-500">
+          Check real-time port availability, power draw, and desk footprint before adding your bundle.
+        </p>
+      </div>
+
+      <label class="inline-flex items-center gap-2 shrink-0">
+        <span class="sr-only">Desk size</span>
+        <select
+          id="desk-size-select"
+          class="h-10 rounded-lg bg-blue-50 border border-blue-100 px-3.5 text-xs font-semibold text-blue-700 focus:border-blue-600 focus:outline-none"
+        >
+          <option value="120">Desk size: 120 × 60 cm</option>
+          <option value="140">Desk size: 140 × 70 cm</option>
+          <option value="160">Desk size: 160 × 80 cm</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="studio-status" class="hidden text-sm text-slate-500 py-10 text-center jontro-card mb-6"></div>
+
+    <!-- Main 2-column Builder -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left: 5 Slots -->
+      <div class="lg:col-span-8 space-y-3.5" id="slots-container">
+        <!-- Slot cards rendered by js/setup-studio.js -->
+      </div>
+
+      <!-- Right: Live Compatibility Check -->
+      <aside class="lg:col-span-4 jontro-card p-6 sticky top-20">
+        <h2 class="text-lg font-bold tracking-tight text-slate-900 mb-4">Live compatibility check</h2>
+
+        <div class="space-y-3 mb-6">
+          <div class="rounded-lg bg-slate-100 px-4 py-3">
+            <p class="text-[11px] font-medium text-slate-500 mb-0.5">Desk footprint</p>
+            <p class="text-xs font-bold text-emerald-700" id="compat-footprint">0 / 120 cm used</p>
+          </div>
+
+          <div class="rounded-lg bg-slate-100 px-4 py-3">
+            <p class="text-[11px] font-medium text-slate-500 mb-0.5">USB-C power draw</p>
+            <p class="text-xs font-bold text-amber-700" id="compat-power">0W total</p>
+          </div>
+
+          <div class="rounded-lg bg-slate-100 px-4 py-3">
+            <p class="text-[11px] font-medium text-slate-500 mb-0.5">Cable clearance</p>
+            <p class="text-xs font-bold text-emerald-700" id="compat-cable">Rear routing fits under 4 cm lip</p>
+          </div>
+        </div>
+
+        <div class="flex items-baseline justify-between gap-2 mb-4">
+          <span class="text-xs font-medium text-slate-500" id="bundle-savings-label">Bundle total (saves ৳4,500)</span>
+          <span class="text-2xl font-extrabold tracking-tight text-slate-900" id="bundle-total">৳0</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <button
+            type="button"
+            id="add-bundle-btn"
+            class="w-full h-11 rounded-lg bg-blue-700 hover:bg-blue-800 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-semibold transition"
+          >
+            Add bundle to cart
+          </button>
+          <button
+            type="button"
+            id="save-link-btn"
+            class="w-full h-10 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-semibold transition"
+          >
+            Save setup link
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Simple Slot Picker Modal -->
+  <div id="picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-[1px] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xl w-full max-w-lg max-h-[80vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-2">
+        <h3 class="text-base font-bold text-slate-900" id="picker-title">Choose gear</h3>
+        <button type="button" id="picker-close-btn" class="text-sm font-semibold text-slate-500 hover:text-slate-900">Close</button>
+      </div>
+      <div class="p-4 space-y-2.5 overflow-y-auto" id="picker-list"></div>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/setup-studio.js"></script>
+</body>
+</html>

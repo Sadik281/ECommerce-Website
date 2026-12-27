@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jontro — Tools built for focused desks</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar"></div>
+
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-14 lg:pb-16">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <!-- Left Copy -->
+        <div class="lg:col-span-6">
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-5">
+            Bangladesh's desk-gear marketplace
+          </span>
+          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.08] mb-5">
+            Tools built for focused desks.
+          </h1>
+          <p class="text-sm sm:text-base text-slate-500 leading-relaxed max-w-lg mb-7">
+            Browse verified keyboards, studio audio, lamps, and docks — or pair a complete setup in our live compatibility builder before you buy.
+          </p>
+          <div class="flex flex-wrap items-center gap-3">
+            <a
+              href="setup-studio.html"
+              class="h-10 px-5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold inline-flex items-center justify-center transition"
+            >
+              Open Setup Studio
+            </a>
+            <a
+              href="products.html"
+              class="h-10 px-5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-semibold inline-flex items-center justify-center transition"
+            >
+              Browse catalog
+            </a>
+          </div>
+        </div>
+
+        <!-- Right Active Desk Kit Card -->
+        <div class="lg:col-span-6">
+          <div class="jontro-card p-5 sm:p-6 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <h2 class="text-sm font-bold text-slate-900">Active desk kit · 3 of 5 slots</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+                All compatible
+              </span>
+            </div>
+
+            <div class="space-y-2.5 mb-5" id="hero-kit-slots">
+              <div class="rounded-lg bg-slate-100/90 px-3.5 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] font-medium text-slate-500">Keyboard</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-900">Mode Envoy 65%</p>
+                </div>
+                <span class="text-[11px] font-medium text-slate-500 shrink-0">31 cm · USB-C 15W</span>
+              </div>
+
+              <div class="rounded-lg bg-slate-100/90 px-3.5 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] font-medium text-slate-500">Audio</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-900">Motu M2 Interface</p>
+                </div>
+                <span class="text-[11px] font-medium text-slate-500 shrink-0">19 cm · Bus-powered</span>
+              </div>
+
+              <div class="rounded-lg bg-slate-100/90 px-3.5 py-3 flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[11px] font-medium text-slate-500">Lighting</p>
+                  <p class="text-xs sm:text-sm font-bold text-slate-900">BenQ Halo LightBar</p>
+                </div>
+                <span class="text-[11px] font-medium text-slate-500 shrink-0">Clamp · 5V USB</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p class="text-xs font-semibold text-emerald-700">
+                Footprint: 96 / 120 cm · Bundle saves ৳4,500
+              </p>
+              <button
+                type="button"
+                id="add-hero-kit-btn"
+                class="h-9 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition"
+              >
+                Add kit · ৳64,400
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category Filter Pills -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
+      <div class="flex items-center gap-2 overflow-x-auto pb-2" id="category-pills">
+        <button type="button" data-category="" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0 transition">
+          All gear
+        </button>
+        <button type="button" data-category="Keyboards" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
+          Keyboards
+        </button>
+        <button type="button" data-category="Studio audio" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
+          Studio audio
+        </button>
+        <button type="button" data-category="Task lighting" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
+          Task lighting
+        </button>
+        <button type="button" data-category="USB-C docks" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
+          USB-C docks
+        </button>
+        <button type="button" data-category="Desk mats" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
+          Desk mats
+        </button>
+      </div>
+    </section>
+
+    <!-- Featured Catalog -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div class="flex items-center justify-between gap-4 mb-5">
+        <h2 class="text-xl font-bold tracking-tight text-slate-900">Featured catalog</h2>
+        <a href="products.html" class="text-xs font-semibold text-blue-700 hover:text-blue-800 transition-colors" id="see-all-link">
+          See all products
+        </a>
+      </div>
+
+      <div id="featured-status" class="hidden text-sm text-slate-500 py-8 text-center"></div>
+
+      <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        <!-- Product cards injected by js/home.js -->
+      </div>
+    </section>
+
+    <!-- Value Strip -->
+    <section id="delivery" class="bg-slate-100/90 border-t border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Under 2s page load</h3>
+          <p class="text-xs text-slate-500">Optimized asset pipeline &amp; edge cache.</p>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 mb-1">bKash, Nagad &amp; SSLCommerz</h3>
+          <p class="text-xs text-slate-500">Encrypted login + Cash on Delivery across 64 districts.</p>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold text-slate-900 mb-1">Direct seller messaging</h3>
+          <p class="text-xs text-slate-500">Real-time inquiries &amp; order support.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/home.js"></script>
+</body>
+</html>
