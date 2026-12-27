@@ -1,36 +1,60 @@
+// js/auth.js
+// Stores only the login token and user role in localStorage.
+
+const TOKEN_KEY = 'token';
+const ROLE_KEY = 'role';
+
+/**
+ * Save session after login.
+ * @param {string} token - JWT token from backend
+ * @param {{role?: string}} user - user object returned by POST /auth/login
+ */
 export function saveSession(token, user) {
-  localStorage.setItem('token', token);
-  localStorage.setItem('role', user.role);
+  localStorage.setItem(TOKEN_KEY, token);
+  localStorage.setItem(ROLE_KEY, (user && user.role) || 'customer');
 }
 
 export function getToken() {
-  return localStorage.getItem('token');
+  return localStorage.getItem(TOKEN_KEY);
 }
 
 export function getRole() {
-  return localStorage.getItem('role');
+  return localStorage.getItem(ROLE_KEY);
 }
 
 export function isLoggedIn() {
   return Boolean(getToken());
 }
 
-export function logout() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('role');
-  window.location.href = 'login.html';
+/**
+ * Clear session and redirect to login page.
+ */
+export function logout(redirectTo = 'login.html') {
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(ROLE_KEY);
+  if (redirectTo) {
+    window.location.href = redirectTo;
+  }
 }
 
+/**
+ * Protect pages that require a logged-in user.
+ */
 export function requireLogin() {
   if (!isLoggedIn()) {
     window.location.href = 'login.html';
+    return false;
   }
+  return true;
 }
 
+/**
+ * Protect pages that are only for sellers.
+ */
 export function requireSeller() {
-  if (!isLoggedIn()) {
-    window.location.href = 'login.html';
-  } else if (getRole() !== 'seller') {
+  if (!isLoggedIn() || getRole() !== 'seller') {
     window.location.href = 'index.html';
+    return false;
   }
+  return true;
 }
