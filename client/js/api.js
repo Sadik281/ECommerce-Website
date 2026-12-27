@@ -1,9 +1,13 @@
 // js/api.js
 // Shared API helper for Jontro frontend.
-// Set MOCK = true to preview all public pages with sample data when the backend is offline.
+// Open any page with ?mock=1 for a demo session, or ?mock=0 to return to live data.
 
 export const BASE = 'http://localhost:5000/api';
-export const MOCK = false;
+const mockSetting = new URLSearchParams(window.location.search).get('mock');
+if (mockSetting === '1' || mockSetting === '0') {
+  sessionStorage.setItem('jontro-mock', mockSetting);
+}
+export const MOCK = sessionStorage.getItem('jontro-mock') === '1';
 
 import { handleMockRequest } from './mocks.js';
 

@@ -4,6 +4,7 @@
 import { api, formatBDT, showToast } from './api.js';
 import { isLoggedIn } from './auth.js';
 import { updateCartBadge } from './navbar.js';
+import { addCartItem, loadCatalog } from './shop-api.js';
 
 const BUNDLE_DISCOUNT = 4500;
 
@@ -246,8 +247,7 @@ async function loadStudio() {
   studioStatus.classList.remove('hidden');
 
   try {
-    const data = await api('/products');
-    catalog = Array.isArray(data) ? data : data.products || [];
+    catalog = await loadCatalog();
     studioStatus.classList.add('hidden');
     initDefaultsFromURLOrCatalog();
     renderSlots();
@@ -295,10 +295,7 @@ addBundleBtn.addEventListener('click', async () => {
 
   try {
     for (const p of items) {
-      await api('/cart/items', {
-        method: 'POST',
-        body: JSON.stringify({ product_id: p.id, quantity: 1 }),
-      });
+      await addCartItem(p.id);
     }
     await updateCartBadge();
     showToast('Bundle added to cart!');

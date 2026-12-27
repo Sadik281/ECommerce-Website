@@ -12,7 +12,9 @@ function getCurrentPage() {
 }
 
 function navLinkClass(target, activePage) {
-  const isActive = target === activePage;
+  const isActive = target === activePage ||
+    (target === 'orders.html' && ['order-detail.html', 'confirmation.html'].includes(activePage)) ||
+    (target === 'cart.html' && activePage === 'checkout.html');
   return isActive
     ? 'text-blue-700 font-semibold transition-colors'
     : 'text-slate-600 hover:text-slate-900 font-medium transition-colors';
@@ -111,7 +113,7 @@ export function renderNavbar() {
           </form>
           <a
             href="cart.html"
-            class="h-9 px-3.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0"
+            class="h-9 px-3.5 rounded-lg ${activePage === 'cart.html' || activePage === 'checkout.html' ? 'bg-blue-700' : 'bg-slate-900'} hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition shrink-0"
           >
             <span>Cart (<span data-cart-count>0</span>)</span>
           </a>
@@ -121,7 +123,7 @@ export function renderNavbar() {
         <div class="flex md:hidden items-center gap-2">
           <a
             href="cart.html"
-            class="h-8 px-2.5 rounded-lg bg-slate-900 text-white text-xs font-semibold inline-flex items-center"
+            class="h-8 px-2.5 rounded-lg ${activePage === 'cart.html' || activePage === 'checkout.html' ? 'bg-blue-700' : 'bg-slate-900'} text-white text-xs font-semibold inline-flex items-center"
           >
             Cart (<span data-cart-count>0</span>)
           </a>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order history — Jontro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar"></div>
+  <main class="shop-main">
+    <div class="shop-heading"><p class="shop-eyebrow">Your account</p><h1>Order history</h1><p>Track your recent orders and view their details.</p></div>
+    <p id="shop-status" class="shop-status" role="status">Loading orders…</p>
+    <section id="orders-list" class="shop-stack" aria-label="Orders"></section>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/orders.js"></script>
+</body>
+</html>

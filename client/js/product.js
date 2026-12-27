@@ -4,6 +4,8 @@
 import { api, formatBDT, showToast } from './api.js';
 import { isLoggedIn } from './auth.js';
 import { updateCartBadge } from './navbar.js';
+import { addCartItem } from './shop-api.js';
+import { productArt, wireProductImages } from './product-art.js';
 import { getStockBadge, renderProductCard, wireAddToCartButtons } from './product-card.js';
 
 const statusEl = document.getElementById('product-status');
@@ -48,8 +50,15 @@ async function loadProduct() {
     priceEl.textContent = formatBDT(product.price);
     descEl.textContent = product.description || 'Verified Bangladeshi desk gear and studio hardware.';
 
+    mediaEl.innerHTML = productArt(product);
     if (product.image_url) {
-      mediaEl.innerHTML = `<img src="${product.image_url}" alt="${product.name}" class="w-full h-full object-cover" />`;
+      const image = document.createElement('img');
+      image.src = product.image_url;
+      image.alt = product.name;
+      image.className = 'w-full h-full object-cover';
+      image.dataset.artCategory = product.category || '';
+      mediaEl.replaceChildren(image);
+      wireProductImages(mediaEl);
     }
 
     const stock = Number(product.stock) || 0;
@@ -101,10 +110,7 @@ addBtn.addEventListener('click', async () => {
   addBtn.textContent = 'Adding...';
 
   try {
-    await api('/cart/items', {
-      method: 'POST',
-      body: JSON.stringify({ product_id: currentProduct.id, quantity }),
-    });
+    await addCartItem(currentProduct.id, quantity);
     await updateCartBadge();
     showToast('Added to cart!');
   } catch (err) {
