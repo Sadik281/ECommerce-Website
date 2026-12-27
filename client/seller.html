@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div id="navbar"></div>
+  <main class="mx-auto max-w-6xl p-4 grid gap-4">
+    <h1 class="mt-4 text-2xl font-bold">Seller Dashboard</h1>
+    <form id="product-form" class="grid gap-4 bg-white border border-slate-200 rounded-xl p-6 shadow-sm md:grid-cols-2">
+      <h2 id="form-title" class="text-lg font-semibold md:col-span-2">Add product</h2>
+      <label class="text-sm font-medium text-slate-700">Name<input id="name" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><span id="name-error" class="text-sm text-red-600"></span></label>
+      <label class="text-sm font-medium text-slate-700">Price<input id="price" type="number" min="0.01" step="0.01" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><span id="price-error" class="text-sm text-red-600"></span></label>
+      <label class="text-sm font-medium text-slate-700">Stock<input id="stock" type="number" min="0" step="1" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><span id="stock-error" class="text-sm text-red-600"></span></label>
+      <label class="text-sm font-medium text-slate-700">Category<input id="category" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></label>
+      <label class="text-sm font-medium text-slate-700">Image URL<input id="image-url" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></label>
+      <label class="text-sm font-medium text-slate-700 md:col-span-2">Description<textarea id="description" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></textarea></label>
+      <p id="product-message" class="md:col-span-2" role="status"></p>
+      <div class="flex gap-4 md:col-span-2">
+        <button id="save-button" class="rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Add product</button>
+        <button id="cancel-edit" type="button" class="hidden rounded-lg border border-slate-300 px-4 py-2 text-slate-700 hover:bg-slate-50">Cancel</button>
+      </div>
+    </form>
+    <section class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+      <p id="table-status" role="status">Loading...</p>
+      <table id="products-table" class="mt-4 w-full table-fixed text-left text-sm hidden">
+        <thead class="text-slate-500"><tr class="border-b border-slate-200"><th class="px-2 py-3">Name</th><th class="px-2 py-3">Price</th><th class="px-2 py-3">Stock</th><th class="px-2 py-3">Actions</th></tr></thead>
+        <tbody id="product-rows" class="divide-y divide-slate-200"></tbody>
+      </table>
+    </section>
+  </main>
+  <script type="module" src="js/seller.js"></script>
+</body>
+</html>

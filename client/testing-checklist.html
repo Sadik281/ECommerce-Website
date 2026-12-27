@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testing Checklist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div id="navbar"></div>
+  <main class="mx-auto max-w-3xl p-4">
+    <div class="mt-6 flex items-center justify-between gap-4"><h1 class="text-2xl font-bold">Testing Checklist</h1><button id="reset-button" class="rounded-lg border px-4 py-2 hover:bg-gray-100">Reset</button></div>
+    <p id="progress" class="mt-2 font-semibold">0 of 8 done</p>
+    <div id="checklist" class="mt-4 grid gap-4"></div>
+  </main>
+  <script type="module" src="js/checklist.js"></script>
+</body>
+</html>
