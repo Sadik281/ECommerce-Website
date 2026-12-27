@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Messages</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-50">
+  <div id="navbar"></div>
+  <main class="mx-auto max-w-6xl p-4">
+    <h1 class="mt-4 text-2xl font-bold">Messages</h1>
+    <p id="messages-error" class="text-red-600" role="alert"></p>
+    <div class="mt-4 grid gap-4 md:grid-cols-[240px_1fr]">
+      <aside class="rounded-lg bg-white p-4 shadow"><h2 class="font-semibold">Conversations</h2><div id="conversation-list" class="mt-2 grid gap-2">Loading...</div></aside>
+      <section class="flex min-h-[420px] flex-col rounded-lg bg-white p-4 shadow">
+        <h2 id="chat-title" class="border-b pb-2 font-semibold">Select a conversation</h2>
+        <div id="chat-messages" class="flex-1 overflow-y-auto py-4"></div>
+        <form id="send-form" class="flex gap-2">
+          <input id="message-input" class="min-w-0 flex-1 rounded-lg border p-2" placeholder="Type a message" autocomplete="off">
+          <button id="send-button" class="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:opacity-50" type="submit" disabled>Send</button>
+        </form>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="js/messages.js"></script>
+</body>
+</html>

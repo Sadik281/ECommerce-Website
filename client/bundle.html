@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bundle</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gray-50">
+  <div id="navbar"></div>
+  <main class="mx-auto max-w-3xl p-4">
+    <form id="bundle-form" class="mt-6 grid gap-4 rounded-lg bg-white p-4 shadow">
+      <h1 class="text-2xl font-bold">Create bundle</h1>
+      <label>Bundle name<input id="bundle-name" class="mt-1 w-full rounded-lg border p-2"></label>
+      <label>Bundle price<input id="bundle-price" type="number" min="0.01" step="0.01" class="mt-1 w-full rounded-lg border p-2"></label>
+      <fieldset class="grid gap-2"><legend class="font-semibold">Choose at least 2 products</legend><div id="product-options" class="grid gap-2">Loading...</div></fieldset>
+      <p>Selected sum: <strong id="product-sum">$0.00</strong></p>
+      <p>Savings: <strong id="savings">$0.00</strong></p>
+      <p id="bundle-error" class="text-red-600" role="alert"></p>
+      <p id="bundle-success" class="text-green-600" role="status"></p>
+      <button id="bundle-submit" class="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50" type="submit" disabled>Create bundle</button>
+    </form>
+  </main>
+  <script type="module" src="js/bundle.js"></script>
+</body>
+</html>
