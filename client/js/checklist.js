@@ -20,14 +20,14 @@ const progress = document.getElementById('progress');
 
 steps.forEach((step, index) => {
   const item = document.createElement('section');
-  item.className = 'grid gap-2 rounded-lg bg-white p-4 shadow';
+  item.className = 'grid gap-3 bg-white border border-slate-200 rounded-xl p-6 shadow-sm';
   item.innerHTML = `
     <label class="flex items-start gap-2">
       <input type="checkbox" data-check="${index}" class="mt-1 h-4 w-4" ${saved[index]?.done ? 'checked' : ''}>
       <span>${index + 1}. ${step}</span>
     </label>
     <label class="grid gap-1 text-sm">Notes
-      <textarea data-note="${index}" class="rounded-lg border p-2" rows="2">${escapeHtml(saved[index]?.notes || '')}</textarea>
+      <textarea data-note="${index}" class="border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none" rows="2">${escapeHtml(saved[index]?.notes || '')}</textarea>
     </label>`;
   checklist.appendChild(item);
 });

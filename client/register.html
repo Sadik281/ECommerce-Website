@@ -6,20 +6,30 @@
   <title>Register</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="min-h-screen bg-gray-50">
+<body class="min-h-screen bg-slate-50 text-slate-900">
   <div id="navbar"></div>
-  <main class="mx-auto max-w-md p-4">
-    <form id="register-form" novalidate class="mt-6 grid gap-4 rounded-lg bg-white p-4 shadow">
-      <h1 class="text-2xl font-bold">Register</h1>
-      <div><label class="block" for="name">Name</label><input id="name" class="mt-1 w-full rounded-lg border p-2"><p id="name-error" class="text-sm text-red-600"></p></div>
-      <div><label class="block" for="email">Email</label><input id="email" type="email" class="mt-1 w-full rounded-lg border p-2"><p id="email-error" class="text-sm text-red-600"></p></div>
-      <div><label class="block" for="role">Role</label><select id="role" class="mt-1 w-full rounded-lg border p-2"><option value="customer">Customer</option><option value="seller">Seller</option></select><p id="role-error" class="text-sm text-red-600"></p></div>
-      <div><label class="block" for="password">Password</label><input id="password" type="password" class="mt-1 w-full rounded-lg border p-2"><p id="password-error" class="text-sm text-red-600"></p></div>
-      <div><label class="block" for="confirm-password">Confirm password</label><input id="confirm-password" type="password" class="mt-1 w-full rounded-lg border p-2"><p id="confirm-error" class="text-sm text-red-600"></p></div>
-      <p id="register-error" class="text-red-600" role="alert"></p>
-      <p id="register-success" class="text-green-600" role="status"></p>
-      <button class="rounded-lg bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Register</button>
-    </form>
+  <main class="mx-auto max-w-5xl p-4 py-10 md:py-16">
+    <div class="grid md:grid-cols-2 gap-8 items-center">
+      <section>
+        <h1 class="text-4xl font-bold leading-tight md:text-5xl">One account for shoppers &amp; verified BD sellers.</h1>
+        <p class="mt-4 max-w-md text-slate-500">Buy with confidence, manage your shop, and stay connected in one simple place.</p>
+      </section>
+      <form id="register-form" novalidate class="grid gap-4 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+        <div class="grid grid-cols-2 border-b border-slate-200 text-sm">
+          <a href="login.html" class="pb-3 text-center font-medium text-slate-500 hover:text-slate-900">Login</a>
+          <a href="register.html" class="border-b-2 border-blue-600 pb-3 text-center font-medium text-slate-900">Register</a>
+        </div>
+        <h2 class="text-xl font-bold">Create your account</h2>
+        <div><label class="block text-sm font-medium" for="name">Name</label><input id="name" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><p id="name-error" class="text-sm text-red-600"></p></div>
+        <div><label class="block text-sm font-medium" for="email">Email</label><input id="email" type="email" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><p id="email-error" class="text-sm text-red-600"></p></div>
+        <div><label class="block text-sm font-medium" for="role">Role</label><select id="role" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><option value="customer">Customer</option><option value="seller">Seller</option></select><p id="role-error" class="text-sm text-red-600"></p></div>
+        <div><label class="block text-sm font-medium" for="password">Password</label><input id="password" type="password" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><p id="password-error" class="text-sm text-red-600"></p></div>
+        <div><label class="block text-sm font-medium" for="confirm-password">Confirm password</label><input id="confirm-password" type="password" class="mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"><p id="confirm-error" class="text-sm text-red-600"></p></div>
+        <p id="register-error" class="text-red-600" role="alert"></p>
+        <p id="register-success" class="text-green-600" role="status"></p>
+        <button class="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50" type="submit">Register</button>
+      </form>
+    </div>
   </main>
   <script type="module" src="js/register.js"></script>
 </body>

@@ -42,14 +42,16 @@ function renderProducts() {
   products.forEach((product) => {
     const stock = Number(product.stock || 0);
     const row = document.createElement('tr');
-    row.className = stock < 5 ? 'bg-yellow-100' : '';
+    row.className = stock < 5 ? 'bg-amber-50' : '';
     row.innerHTML = `
-      <td class="p-2">${escapeHtml(product.name)}</td>
-      <td class="p-2">$${Number(product.price).toFixed(2)}</td>
-      <td class="p-2"><input type="number" min="0" step="1" value="${stock}" data-stock-id="${product.id}" class="w-24 rounded-lg border p-2"></td>
-      <td class="p-2 flex gap-2">
-        <button type="button" data-edit-id="${product.id}" class="rounded-lg border px-3 py-1 text-indigo-600 hover:bg-gray-100">Edit</button>
-        <button type="button" data-delete-id="${product.id}" class="rounded-lg border px-3 py-1 text-red-600 hover:bg-gray-100">Delete</button>
+      <td class="px-2 py-3 break-words">${escapeHtml(product.name)}</td>
+      <td class="px-2 py-3">$${Number(product.price).toFixed(2)}</td>
+      <td class="px-2 py-3"><input type="number" min="0" step="1" value="${stock}" data-stock-id="${product.id}" class="w-full max-w-20 border border-slate-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></td>
+      <td class="px-2 py-3">
+        <div class="flex flex-col gap-1 sm:flex-row">
+          <button type="button" data-edit-id="${product.id}" class="rounded-lg border border-slate-300 px-2 py-1 text-blue-600 hover:bg-slate-50">Edit</button>
+          <button type="button" data-delete-id="${product.id}" class="rounded-lg border border-slate-300 px-2 py-1 text-red-600 hover:bg-slate-50">Delete</button>
+        </div>
       </td>`;
     rows.appendChild(row);
   });

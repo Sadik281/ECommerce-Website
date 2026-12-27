@@ -43,7 +43,7 @@ async function loadConversationPeople() {
       people.forEach((name, id) => {
         const link = document.createElement('button');
         link.type = 'button';
-        link.className = `rounded-lg border p-2 text-left hover:bg-gray-100 ${conversationId === id ? 'border-indigo-600' : ''}`;
+        link.className = `rounded-lg border border-slate-300 px-3 py-2 text-left text-slate-700 hover:bg-slate-50 ${conversationId === id ? 'border-blue-600 text-blue-600' : ''}`;
         link.textContent = name;
         link.addEventListener('click', () => openConversation(id));
         conversationList.appendChild(link);
@@ -78,7 +78,7 @@ function renderMessages(messages) {
     const mine = String(message.sender_id) === String(me.id);
     const bubble = document.createElement('div');
     bubble.className = mine ? 'mb-2 flex justify-end' : 'mb-2 flex justify-start';
-    bubble.innerHTML = `<div class="${mine ? 'bg-indigo-600 text-white' : 'bg-gray-200'} max-w-[80%] rounded-lg p-2">${escapeHtml(message.body)}</div>`;
+    bubble.innerHTML = `<div class="${mine ? 'bg-blue-600 text-white' : 'bg-slate-100 text-slate-900'} max-w-[80%] break-words rounded-lg p-3">${escapeHtml(message.body)}</div>`;
     chatMessages.appendChild(bubble);
   });
   chatMessages.scrollTop = chatMessages.scrollHeight;

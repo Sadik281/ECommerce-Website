@@ -7,24 +7,27 @@ export function renderNavbar() {
   const loggedIn = isLoggedIn();
   const seller = getRole() === 'seller';
   container.innerHTML = `
-    <nav class="bg-white shadow">
-      <div class="mx-auto max-w-6xl p-4 flex items-center justify-between">
-        <a href="index.html" class="font-bold text-indigo-600">E-Commerce</a>
-        <button id="menu-button" class="md:hidden rounded-lg border px-3 py-2" aria-label="Toggle menu">Menu</button>
-        <div id="menu-links" class="hidden md:flex md:flex-wrap md:items-center md:gap-4">
-          <a class="text-indigo-600 hover:text-indigo-800" href="index.html">Home</a>
-          <a class="text-indigo-600 hover:text-indigo-800" href="products.html">Products</a>
-          <a class="text-indigo-600 hover:text-indigo-800" href="cart.html">Cart</a>
-          <a class="text-indigo-600 hover:text-indigo-800" href="orders.html">Orders</a>
-          <a class="text-indigo-600 hover:text-indigo-800" href="messages.html">Messages</a>
+    <nav class="bg-white border-b border-slate-200">
+      <div class="mx-auto max-w-6xl p-4 flex items-center justify-between gap-4">
+        <a href="index.html" class="flex items-center gap-2 font-bold text-slate-900">
+          <span class="flex h-8 w-8 items-center justify-center rounded-md bg-slate-900 text-sm text-white">J</span>
+          <span>Jontro</span>
+        </a>
+        <button id="menu-button" class="md:hidden rounded-lg border border-slate-300 px-3 py-2 text-slate-700" aria-label="Toggle menu">Menu</button>
+        <div id="menu-links" class="hidden md:flex md:flex-wrap md:items-center md:justify-end md:gap-4 text-sm text-slate-600">
+          <a class="hover:text-slate-900" href="index.html">Home</a>
+          <a class="hover:text-slate-900" href="products.html">Products</a>
+          <a class="hover:text-slate-900" href="cart.html">Cart</a>
+          <a class="hover:text-slate-900" href="orders.html">Orders</a>
+          <a class="hover:text-slate-900" href="messages.html">Messages</a>
           ${loggedIn ? `
-            <a class="text-indigo-600 hover:text-indigo-800" href="profile.html">Profile</a>
-            ${seller ? '<a class="text-indigo-600 hover:text-indigo-800" href="seller.html">Seller Dashboard</a>' : ''}
-            ${seller ? '<a class="text-indigo-600 hover:text-indigo-800" href="bundle.html">Bundles</a>' : ''}
-            <button id="logout-button" class="text-indigo-600 hover:text-indigo-800">Logout</button>
+            <a class="hover:text-slate-900" href="profile.html">Profile</a>
+            ${seller ? '<a class="hover:text-slate-900" href="seller.html">Seller Dashboard</a>' : ''}
+            ${seller ? '<a class="hover:text-slate-900" href="bundle.html">Bundles</a>' : ''}
+            <button id="logout-button" class="rounded-lg border border-slate-300 px-3 py-2 font-medium text-slate-700 hover:bg-slate-50">Logout</button>
           ` : `
-            <a class="text-indigo-600 hover:text-indigo-800" href="login.html">Login</a>
-            <a class="text-indigo-600 hover:text-indigo-800" href="register.html">Register</a>
+            <a class="rounded-lg px-3 py-2 font-medium hover:text-slate-900" href="login.html">Login</a>
+            <a class="bg-slate-900 text-white rounded-lg px-4 py-2 font-medium hover:bg-slate-800" href="register.html">Register</a>
           `}
         </div>
       </div>
