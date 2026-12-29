@@ -50,6 +50,9 @@ router.post('/', verifyToken, async (req, res) => {
     if (users.length === 0) {
       return res.status(404).json({ message: 'Receiver not found.' });
     }
+    if (receiverId === Number(req.user.id)) {
+      return res.status(400).json({ message: 'Cannot send a message to yourself.' });
+    }
 
     // sender_id always comes from the verified JWT (never from req.body)
     const senderId = req.user.id;
@@ -194,12 +197,46 @@ router.post('/support/reply', verifyToken, requireRole('admin'), async (req, res
 
 // GET /api/messages?conversationId=<otherUserId> (only participants can read)
 router.get('/', verifyToken, async (req, res) => {
-  const otherUserId = parsePositiveInt(req.query.conversationId);
-  if (!otherUserId) {
-    return res.status(400).json({ message: 'Valid conversationId query parameter is required.' });
-  }
-
   try {
+    const rawConversationId = req.query.conversationId;
+    const isConversationList = rawConversationId === undefined
+      || rawConversationId === null
+      || String(rawConversationId).trim() === '';
+
+    if (isConversationList) {
+      const [rows] = await pool.execute(
+        `SELECT u.id AS partner_id,
+                u.name AS partner_name,
+                u.role AS partner_role,
+                m.body AS last_message,
+                m.sent_at AS last_sent_at
+         FROM users u
+         JOIN messages m ON m.id = (
+           SELECT lm.id
+           FROM messages lm
+           WHERE (lm.sender_id = ? AND lm.receiver_id = u.id)
+              OR (lm.sender_id = u.id AND lm.receiver_id = ?)
+           ORDER BY lm.sent_at DESC, lm.id DESC
+           LIMIT 1
+         )
+         WHERE u.id <> ?
+           AND EXISTS (
+             SELECT 1
+             FROM messages involved
+             WHERE (involved.sender_id = ? AND involved.receiver_id = u.id)
+                OR (involved.sender_id = u.id AND involved.receiver_id = ?)
+           )
+         ORDER BY m.sent_at DESC, m.id DESC`,
+        [req.user.id, req.user.id, req.user.id, req.user.id, req.user.id]
+      );
+      return res.status(200).json(rows);
+    }
+
+    const otherUserId = parsePositiveInt(rawConversationId);
+    if (!otherUserId) {
+      return res.status(400).json({ message: 'Valid conversationId query parameter is required.' });
+    }
+
     // Always scoped to req.user.id, so a third user can never read someone else's chat
     const [rows] = await pool.execute(
       `SELECT id, sender_id, receiver_id, product_id, order_id, body, sent_at
