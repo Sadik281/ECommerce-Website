@@ -21,12 +21,13 @@ let conversationId = new URLSearchParams(window.location.search).get('with');
 let pollInterval = null;
 
 async function loadConversationPeople() {
+  if (!me) return;
   try {
-    const conversations = await api('/messages/conversations');
-    const people = new Map();
-    (Array.isArray(conversations) ? conversations : []).forEach((conversation) => {
-      people.set(String(conversation.user_id), conversation.name || `User ${conversation.user_id}`);
-    });
+    const partners = await api('/messages');
+    const people = new Map((Array.isArray(partners) ? partners : []).map((partner) => [
+      String(partner.partner_id),
+      partner.partner_name || `User ${partner.partner_id}`,
+    ]));
 
     conversationList.innerHTML = '';
     if (people.size === 0) {
@@ -47,6 +48,7 @@ async function loadConversationPeople() {
 }
 
 async function loadChat() {
+  if (!me) return;
   if (!conversationId) {
     chatMessages.innerHTML = '';
     chatTitle.textContent = 'Select a conversation';
@@ -66,7 +68,6 @@ async function loadChat() {
 function renderMessages(messages) {
   chatMessages.innerHTML = '';
   messages.forEach((message) => {
-    // CHECK: backend field name
     const mine = String(message.sender_id) === String(me.id);
     const bubble = document.createElement('div');
     bubble.className = mine ? 'mb-2 flex justify-end' : 'mb-2 flex justify-start';
@@ -111,7 +112,7 @@ sendForm.addEventListener('submit', async (event) => {
   } catch (error) {
     errorMessage.textContent = error.message;
   } finally {
-    sendButton.disabled = messageInput.value.trim().length === 0;
+    sendButton.disabled = messageInput.value.trim().length === 0 || !conversationId;
   }
 });
 
@@ -122,5 +123,8 @@ if (me) {
 }
 
 window.addEventListener('beforeunload', () => {
-  if (pollInterval) window.clearInterval(pollInterval);
+  if (pollInterval !== null) {
+    window.clearInterval(pollInterval);
+    pollInterval = null;
+  }
 });

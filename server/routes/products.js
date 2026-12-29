@@ -79,9 +79,14 @@ function parseProductId(value) {
   return Number.isInteger(productId) && productId > 0 ? productId : null;
 }
 
-// 1. GET /api/products (Public)
+// 1. GET /api/products (Public, or seller-scoped with ?mine=true)
 // Supports: ?search=...&category=...&minPrice=...&maxPrice=...&page=1
-router.get('/', async (req, res) => {
+router.get('/', (req, res, next) => {
+  if (req.query.mine === 'true') {
+    return verifyToken(req, res, next);
+  }
+  next();
+}, async (req, res) => {
   try {
     const { search, category, minPrice, maxPrice, page = '1' } = req.query;
 
@@ -97,6 +102,11 @@ router.get('/', async (req, res) => {
     // Build SQL step by step
     let sql = 'SELECT * FROM products WHERE 1=1';
     const params = [];
+
+    if (req.query.mine === 'true') {
+      sql += ' AND seller_id = ?';
+      params.push(req.user.id);
+    }
 
     if (search && search.trim() !== '') {
       sql += ' AND LOWER(name) LIKE LOWER(?)';
@@ -134,6 +144,63 @@ router.get('/', async (req, res) => {
   } catch (err) {
     console.error('Error fetching products:', err);
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /api/products/:id/frequently-bought (public)
+router.get('/:id/frequently-bought', async (req, res) => {
+  const productId = Number(req.params.id);
+  if (!Number.isInteger(productId) || productId < 1) {
+    return res.status(400).json({ message: 'Invalid product id.' });
+  }
+
+  try {
+    const [pairs] = await pool.query(
+      `SELECT oi2.product_id, COUNT(*) AS times_together
+       FROM order_items oi1
+       JOIN order_items oi2 ON oi1.order_id = oi2.order_id
+       WHERE oi1.product_id = ? AND oi2.product_id <> oi1.product_id
+       GROUP BY oi2.product_id
+       ORDER BY times_together DESC
+       LIMIT 3`,
+      [productId]
+    );
+
+    if (pairs.length === 0) {
+      return res.status(200).json([]);
+    }
+
+    const ids = pairs.map((row) => Number(row.product_id));
+    const countMap = new Map(
+      pairs.map((row) => [Number(row.product_id), Number(row.times_together)])
+    );
+    const placeholders = ids.map(() => '?').join(', ');
+    const [products] = await pool.execute(
+      `SELECT id, seller_id, name, price, category, stock, image_url
+       FROM products
+       WHERE id IN (${placeholders})`,
+      ids
+    );
+    const productMap = new Map(products.map((product) => [Number(product.id), product]));
+
+    return res.status(200).json(ids
+      .filter((id) => productMap.has(id))
+      .map((id) => {
+        const product = productMap.get(id);
+        return {
+          id: product.id,
+          seller_id: product.seller_id,
+          name: product.name,
+          price: Number(product.price),
+          category: product.category,
+          stock: Number(product.stock),
+          image_url: product.image_url,
+          times_together: countMap.get(id) || 0,
+        };
+      }));
+  } catch (err) {
+    console.error('Frequently bought error:', err.message);
+    return res.status(500).json({ message: 'Internal server error.' });
   }
 });
 

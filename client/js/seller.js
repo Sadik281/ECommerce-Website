@@ -10,7 +10,6 @@ const rows = document.getElementById('product-rows');
 const status = document.getElementById('table-status');
 const table = document.getElementById('products-table');
 const cancelEdit = document.getElementById('cancel-edit');
-let currentUserId = null;
 let products = [];
 let editingId = null;
 
@@ -18,11 +17,7 @@ async function loadSellerProducts() {
   status.textContent = 'Loading...';
   table.classList.add('hidden');
   try {
-    const me = await api('/users/me');
-    currentUserId = me.id;
-    const allProducts = await api('/products');
-    // CHECK: backend should support ?mine=true
-    products = allProducts.filter((product) => String(product.seller_id) === String(currentUserId));
+    products = await api('/products?mine=true');
     renderProducts();
   } catch (error) {
     status.textContent = error.message;
@@ -147,7 +142,7 @@ rows.addEventListener('change', async (event) => {
   try {
     await api(`/products/${product.id}`, {
       method: 'PUT',
-      body: JSON.stringify({ ...product, stock })
+      body: JSON.stringify({ stock })
     });
     await loadSellerProducts();
   } catch (error) {
