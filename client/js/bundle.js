@@ -17,10 +17,7 @@ let products = [];
 
 async function loadProducts() {
   try {
-    const me = await api('/users/me');
-    const allProducts = await api('/products');
-    // CHECK: backend should support ?mine=true
-    products = allProducts.filter((product) => String(product.seller_id) === String(me.id));
+    products = await api('/products?mine=true');
     if (products.length === 0) {
       options.textContent = 'No products yet';
       updateTotals();

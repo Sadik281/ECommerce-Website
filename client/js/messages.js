@@ -21,20 +21,13 @@ let conversationId = new URLSearchParams(window.location.search).get('with');
 let pollInterval = null;
 
 async function loadConversationPeople() {
+  if (!me) return;
   try {
-    // CHECK: backend conversations endpoint
-    const messages = await api('/messages');
-    const people = new Map();
-    (Array.isArray(messages) ? messages : []).forEach((message) => {
-      // CHECK: backend field name
-      const senderId = String(message.sender_id);
-      // CHECK: backend field name
-      const receiverId = String(message.receiver_id);
-      const personId = senderId === String(me.id) ? receiverId : senderId;
-      if (personId && personId !== String(me.id) && !people.has(personId)) {
-        people.set(personId, message.sender_name || message.receiver_name || `User ${personId}`);
-      }
-    });
+    const partners = await api('/messages');
+    const people = new Map((Array.isArray(partners) ? partners : []).map((partner) => [
+      String(partner.partner_id),
+      partner.partner_name || `User ${partner.partner_id}`,
+    ]));
 
     conversationList.innerHTML = '';
     if (people.size === 0) {
@@ -55,6 +48,7 @@ async function loadConversationPeople() {
 }
 
 async function loadChat() {
+  if (!me) return;
   if (!conversationId) {
     chatMessages.innerHTML = '';
     chatTitle.textContent = 'Select a conversation';
@@ -130,5 +124,8 @@ if (me) {
 }
 
 window.addEventListener('beforeunload', () => {
-  if (pollInterval) window.clearInterval(pollInterval);
+  if (pollInterval !== null) {
+    window.clearInterval(pollInterval);
+    pollInterval = null;
+  }
 });
