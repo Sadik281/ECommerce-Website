@@ -4,7 +4,7 @@ const pool = require('../db');
 const { verifyToken, requireRole } = require('../middleware/auth');
 
 const router = express.Router();
-const ALLOWED_STATUSES = new Set(['Placed', 'Paid', 'Shipped', 'Delivered']);
+const ALLOWED_STATUSES = new Set(['Placed', 'Paid', 'Packed', 'In transit', 'Shipped', 'Delivered']);
 
 function parseOrderId(rawId) {
   const id = Number(rawId);
@@ -155,7 +155,7 @@ router.put('/:id/status', verifyToken, requireRole('seller'), async (req, res) =
 
   if (!ALLOWED_STATUSES.has(nextStatus)) {
     return res.status(400).json({
-      message: 'Invalid status. Must be Placed, Paid, Shipped, or Delivered.',
+      message: 'Invalid status. Must be Placed, Paid, Packed, In transit, Shipped, or Delivered.',
     });
   }
 

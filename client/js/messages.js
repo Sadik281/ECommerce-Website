@@ -22,18 +22,10 @@ let pollInterval = null;
 
 async function loadConversationPeople() {
   try {
-    // CHECK: backend conversations endpoint
-    const messages = await api('/messages');
+    const conversations = await api('/messages/conversations');
     const people = new Map();
-    (Array.isArray(messages) ? messages : []).forEach((message) => {
-      // CHECK: backend field name
-      const senderId = String(message.sender_id);
-      // CHECK: backend field name
-      const receiverId = String(message.receiver_id);
-      const personId = senderId === String(me.id) ? receiverId : senderId;
-      if (personId && personId !== String(me.id) && !people.has(personId)) {
-        people.set(personId, message.sender_name || message.receiver_name || `User ${personId}`);
-      }
+    (Array.isArray(conversations) ? conversations : []).forEach((conversation) => {
+      people.set(String(conversation.user_id), conversation.name || `User ${conversation.user_id}`);
     });
 
     conversationList.innerHTML = '';
