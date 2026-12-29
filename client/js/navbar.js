@@ -58,6 +58,10 @@ export function renderNavbar() {
         <a href="seller.html" class="text-sm ${navLinkClass('seller.html', activePage)}">Seller Dashboard</a>
         <a href="bundle.html" class="text-sm ${navLinkClass('bundle.html', activePage)}">Bundles</a>
       ` : ''}
+      ${role === 'admin' ? `
+        <a href="admin.html" class="text-sm ${navLinkClass('admin.html', activePage)}">Admin Dashboard</a>
+        <a href="support.html" class="text-sm ${navLinkClass('support.html', activePage)}">Support Inbox</a>
+      ` : ''}
       <a href="profile.html" class="text-sm ${navLinkClass('profile.html', activePage)}">Profile</a>
       <button type="button" id="logout-btn" class="text-sm font-medium text-slate-600 hover:text-red-600 transition-colors">Logout</button>
     `
@@ -70,9 +74,14 @@ export function renderNavbar() {
     ? `
       <a href="orders.html" class="block py-2 text-sm ${navLinkClass('orders.html', activePage)}">Orders</a>
       <a href="messages.html" class="block py-2 text-sm ${navLinkClass('messages.html', activePage)}">Messages</a>
+      <a href="mobile.html" class="block py-2 text-sm ${navLinkClass('mobile.html', activePage)}">Mobile Storefront</a>
       ${role === 'seller' ? `
         <a href="seller.html" class="block py-2 text-sm ${navLinkClass('seller.html', activePage)}">Seller Dashboard</a>
         <a href="bundle.html" class="block py-2 text-sm ${navLinkClass('bundle.html', activePage)}">Bundles</a>
+      ` : ''}
+      ${role === 'admin' ? `
+        <a href="admin.html" class="block py-2 text-sm ${navLinkClass('admin.html', activePage)}">Admin Dashboard</a>
+        <a href="support.html" class="block py-2 text-sm ${navLinkClass('support.html', activePage)}">Support Inbox</a>
       ` : ''}
       <a href="profile.html" class="block py-2 text-sm ${navLinkClass('profile.html', activePage)}">Profile</a>
       <button type="button" id="logout-btn-mobile" class="block w-full text-left py-2 text-sm font-medium text-slate-600 hover:text-red-600">Logout</button>

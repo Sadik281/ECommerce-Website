@@ -75,6 +75,10 @@ form.addEventListener('submit', async (e) => {
     }
 
     const user = res.user || { role: selectedRole };
+    if (user.role === 'admin') {
+      window.location.href = 'admin.html';
+      return;
+    }
     saveSession(res.token, user);
 
     window.location.href = 'index.html';

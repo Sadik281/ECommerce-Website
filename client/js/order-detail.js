@@ -15,6 +15,15 @@ async function loadOrder() {
   (order.items || []).forEach((item) => items.append(summaryLine(item.name, item.quantity, Number(item.unit_price) * Number(item.quantity))));
   const events = document.getElementById('order-events');
   events.replaceChildren();
+  const steps = ['Placed', 'Paid', 'Packed', 'In transit', 'Shipped', 'Delivered'];
+  const current = steps.indexOf(order.status);
+  steps.forEach((step, index) => {
+    const line = document.createElement('div');
+    line.className = 'shop-row';
+    const event = (order.status_events || []).find((entry) => entry.status === step);
+    line.innerHTML = '<span class="' + (index <= current ? 'shop-badge' : 'shop-muted') + '">' + escapeText(step) + '</span><span class="shop-muted">' + (event ? escapeText(dateLabel(event.changed_at)) : (index <= current ? 'Updated' : 'Pending')) + '</span>';
+    events.append(line);
+  });
   (order.status_events || []).forEach((event) => {
     const line = document.createElement('div');
     line.className = 'shop-row';
@@ -24,6 +33,10 @@ async function loadOrder() {
   document.getElementById('order-shipping').innerHTML =
     '<p class="shop-badge">' + escapeText(order.status) + '</p>' +
     '<p class="shop-muted">' + [order.shipping_name, order.shipping_address, order.city, order.postal_code].map(escapeText).join('<br>') + '</p>';
+  document.getElementById('order-eta').textContent =
+    order.status === 'Delivered' ? 'Delivered' :
+    order.status === 'In transit' ? 'Estimated arrival: 24–48 hours' :
+    'Estimated arrival: 2–4 business days';
   document.getElementById('order-total').textContent = formatBDT(order.total);
   pay.hidden = order.status !== 'Placed';
   document.getElementById('order-layout').hidden = false;

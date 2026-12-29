@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
-const { requireAuth, requireRole } = require('../middleware/auth');
+const { verifyToken, requireRole } = require('../middleware/auth');
 
 // Helper: convert MySQL DECIMAL price string to JS number
 function formatProduct(row) {
@@ -159,7 +159,7 @@ router.get('/:id', async (req, res) => {
 });
 
 // POST /api/products (Seller)
-router.post('/', requireAuth, requireRole('seller'), async (req, res) => {
+router.post('/', verifyToken, requireRole('seller'), async (req, res) => {
   const { fields, error } = validateProduct(req.body);
   if (error) {
     return res.status(400).json({ message: error });
@@ -188,7 +188,7 @@ router.post('/', requireAuth, requireRole('seller'), async (req, res) => {
 });
 
 // PUT /api/products/:id (Seller)
-router.put('/:id', requireAuth, requireRole('seller'), async (req, res) => {
+router.put('/:id', verifyToken, requireRole('seller'), async (req, res) => {
   const productId = parseProductId(req.params.id);
   if (!productId) {
     return res.status(400).json({ message: 'Invalid product id' });
@@ -227,7 +227,7 @@ router.put('/:id', requireAuth, requireRole('seller'), async (req, res) => {
 });
 
 // DELETE /api/products/:id (Seller)
-router.delete('/:id', requireAuth, requireRole('seller'), async (req, res) => {
+router.delete('/:id', verifyToken, requireRole('seller'), async (req, res) => {
   const productId = parseProductId(req.params.id);
   if (!productId) {
     return res.status(400).json({ message: 'Invalid product id' });

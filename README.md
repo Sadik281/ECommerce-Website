@@ -20,9 +20,22 @@ Open [http://localhost:8080/?mock=0](http://localhost:8080/?mock=0) to switch ba
 
 ### Live API
 
-1. Configure the team's MySQL database and server environment. The database name should match `DB_NAME`.
-2. In MySQL Workbench, create the users table using the team's existing setup, then run `server/schema.sql`. Run `server/seed.sql` once after a seller with ID 1 exists.
-3. Start the backend from the repository root.
+1. Start MySQL/MariaDB on port `3306`.
+2. Create `server/.env` with:
+
+```env
+PORT=5000
+DB_HOST=localhost
+DB_PORT=3306
+DB_USER=root
+DB_PASSWORD=
+DB_NAME=ecommerce_db
+JWT_SECRET=replace_with_a_long_random_secret
+```
+
+Use your own MySQL username/password if the local server uses different credentials. `DB_NAME` must match the database name used by the application.
+
+3. Install dependencies and start the backend:
 
 ```powershell
 cd server
@@ -30,7 +43,17 @@ npm ci
 node index.js
 ```
 
-4. Serve `client` on port 8080 as shown above and open `http://localhost:8080/?mock=0`. The frontend uses `http://localhost:5000/api` by default. Change `BASE` in `client/js/api.js` if your backend uses another address.
+4. Open `http://localhost:5000/api/health`. A working database connection returns:
+
+```json
+{"status":"ok","database":"connected"}
+```
+
+If the database is missing, create it by running `server/schema.sql` in MySQL Workbench, phpMyAdmin SQL, or the MySQL CLI. The schema creates `ecommerce_db`, the users table, and all application tables.
+
+5. Run `server/schema.sql` on a clean database copy. It is safe to run again because its tables use `CREATE TABLE IF NOT EXISTS`.
+6. Create a seller account with ID `1`, then run `server/seed.sql` once to load sample products. `seed.sql` expects seller ID `1` to exist.
+7. Serve `client` on port 8080 as shown above and open `http://localhost:8080/?mock=0`. The frontend uses `http://localhost:5000/api` by default. Change `BASE` in `client/js/api.js` if your backend uses another address.
 
 ## Manual testing
 
