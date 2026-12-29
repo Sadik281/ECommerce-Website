@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jontro Admin</title><script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div id="navbar"></div>
+  <main class="mx-auto max-w-7xl p-4 sm:p-6">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+      <div><p class="text-xs font-bold uppercase tracking-widest text-blue-700">Restricted</p><h1 class="text-3xl font-extrabold">Admin & Seller Inventory</h1></div>
+      <a href="support.html" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Open support inbox</a>
+    </div>
+    <section id="stats" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5 mb-6"></section>
+    <section class="grid gap-6 lg:grid-cols-2">
+      <div class="jontro-card p-5"><h2 class="text-lg font-bold mb-4">Recent users</h2><div id="users" class="grid gap-2"></div></div>
+      <div class="jontro-card p-5"><h2 class="text-lg font-bold mb-4">Recent orders</h2><div id="orders" class="grid gap-2"></div></div>
+      <div class="jontro-card p-5 lg:col-span-2"><h2 class="text-lg font-bold mb-4">Inventory</h2><div id="products" class="overflow-x-auto grid gap-2"></div></div>
+    </section>
+  </main>
+  <script type="module" src="js/admin.js"></script>
+  <script type="module" src="js/global-effects.js"></script>
+</body>
+</html>
