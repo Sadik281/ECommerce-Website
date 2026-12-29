@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { getRole, requireLogin } from './auth.js';
-import { renderNavbar } from './navbar.js';
+import { renderNavbar } from './navbar.js?v=3';
 
 requireLogin();
 renderNavbar();

@@ -3,7 +3,7 @@
 
 import { api, formatBDT, showToast } from './api.js';
 import { isLoggedIn } from './auth.js';
-import { updateCartBadge } from './navbar.js';
+import { updateCartBadge } from './navbar.js?v=3';
 import { addCartItem, loadCatalog } from './shop-api.js';
 
 const BUNDLE_DISCOUNT = 4500;

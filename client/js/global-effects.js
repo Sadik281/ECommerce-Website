@@ -15,6 +15,33 @@ document.body.appendChild(shapes);
 
 document.body.classList.add('global-page-enter');
 
+window.addEventListener('pagehide', () => {
+  document.body.classList.remove('global-page-leave');
+});
+
+window.addEventListener('pageshow', (event) => {
+  if (!event.persisted) return;
+  document.body.classList.remove('global-page-leave');
+  document.body.classList.add('global-page-enter');
+  document.querySelector('.global-curtain')?.remove();
+});
+
+const revealTargets = document.querySelectorAll('.premium-section,.premium-feature,.premium-collection,.premium-product-card');
+revealTargets.forEach((element) => element.classList.add('premium-reveal'));
+if ('IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: .12 });
+  revealTargets.forEach((element) => revealObserver.observe(element));
+} else {
+  revealTargets.forEach((element) => element.classList.add('visible'));
+}
+
 document.querySelectorAll('a[href]').forEach((link) => {
   link.classList.add('global-drawn-underline');
 });

@@ -1,161 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Jontro — Tools built for focused desks</title>
+<head><link rel="icon" type="image/png" href="assets/favicon.png?v=3">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jontro — Tools Built for Better Workspaces</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/premium.css?v=3">
 </head>
-<body class="min-h-screen flex flex-col">
+<body>
   <div id="navbar"></div>
-
-  <main class="flex-1">
-    <!-- Hero Section -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 lg:pt-14 lg:pb-16">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-        <!-- Left Copy -->
-        <div class="lg:col-span-6">
-          <span class="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-5">
-            Bangladesh's desk-gear marketplace
-          </span>
-          <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-900 leading-[1.08] mb-5">
-            Tools built for focused desks.
-          </h1>
-          <p class="text-sm sm:text-base text-slate-500 leading-relaxed max-w-lg mb-7">
-            Browse verified keyboards, studio audio, lamps, and docks — or pair a complete setup in our live compatibility builder before you buy.
-          </p>
-          <div class="flex flex-wrap items-center gap-3">
-            <a
-              href="setup-studio.html"
-              class="h-10 px-5 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-sm font-semibold inline-flex items-center justify-center transition"
-            >
-              Open Setup Studio
-            </a>
-            <a
-              href="products.html"
-              class="h-10 px-5 rounded-lg bg-white hover:bg-slate-50 border border-slate-300 text-slate-800 text-sm font-semibold inline-flex items-center justify-center transition"
-            >
-              Browse catalog
-            </a>
-          </div>
+  <main>
+    <section class="premium-hero">
+      <div>
+        <span class="premium-kicker">Bangladesh's premium desk gear platform</span>
+        <h1>Tools Built for Better Workspaces.</h1>
+        <p class="premium-hero-copy">A considered collection of monitors, keyboards, lighting, audio, and objects selected to make every desk calmer, sharper, and more personal.</p>
+        <div class="premium-hero-actions">
+          <a href="products.html" class="premium-btn acid">Shop the collection</a>
+          <a href="jontro-3d-builder.html" class="premium-btn secondary">Build in 3D →</a>
         </div>
-
-        <!-- Right Active Desk Kit Card -->
-        <div class="lg:col-span-6">
-          <div class="jontro-card p-5 sm:p-6 shadow-sm">
-            <div class="flex items-center justify-between gap-2 mb-4">
-              <h2 class="text-sm font-bold text-slate-900">Active desk kit · 3 of 5 slots</h2>
-              <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
-                All compatible
-              </span>
-            </div>
-
-            <div class="space-y-2.5 mb-5" id="hero-kit-slots">
-              <div class="rounded-lg bg-slate-100/90 px-3.5 py-3 flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-medium text-slate-500">Keyboard</p>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Mode Envoy 65%</p>
-                </div>
-                <span class="text-[11px] font-medium text-slate-500 shrink-0">31 cm · USB-C 15W</span>
-              </div>
-
-              <div class="rounded-lg bg-slate-100/90 px-3.5 py-3 flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-medium text-slate-500">Audio</p>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">Motu M2 Interface</p>
-                </div>
-                <span class="text-[11px] font-medium text-slate-500 shrink-0">19 cm · Bus-powered</span>
-              </div>
-
-              <div class="rounded-lg bg-slate-100/90 px-3.5 py-3 flex items-center justify-between gap-3">
-                <div>
-                  <p class="text-[11px] font-medium text-slate-500">Lighting</p>
-                  <p class="text-xs sm:text-sm font-bold text-slate-900">BenQ Halo LightBar</p>
-                </div>
-                <span class="text-[11px] font-medium text-slate-500 shrink-0">Clamp · 5V USB</span>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-              <p class="text-xs font-semibold text-emerald-700">
-                Footprint: 96 / 120 cm · Bundle saves ৳4,500
-              </p>
-              <button
-                type="button"
-                id="add-hero-kit-btn"
-                class="h-9 px-4 rounded-lg bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold transition"
-              >
-                Add kit · ৳64,400
-              </button>
-            </div>
-          </div>
+      </div>
+      <div class="premium-hero-media">
+        <img src="https://images.unsplash.com/photo-1593642532400-2682810df593?auto=format&fit=crop&w=1600&q=85" alt="Premium modern desk setup">
+        <div class="premium-hero-caption">
+          <div><strong>Designed for focus.</strong><br><span>Curated in Dhaka · Delivered nationwide</span></div>
+          <span>01 / Workspace study</span>
         </div>
       </div>
     </section>
 
-    <!-- Category Filter Pills -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-      <div class="flex items-center gap-2 overflow-x-auto pb-2" id="category-pills">
-        <button type="button" data-category="" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0 transition">
-          All gear
-        </button>
-        <button type="button" data-category="Keyboards" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
-          Keyboards
-        </button>
-        <button type="button" data-category="Studio audio" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
-          Studio audio
-        </button>
-        <button type="button" data-category="Task lighting" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
-          Task lighting
-        </button>
-        <button type="button" data-category="USB-C docks" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
-          USB-C docks
-        </button>
-        <button type="button" data-category="Desk mats" class="cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition">
-          Desk mats
-        </button>
+    <section id="collections" class="premium-section">
+      <div class="premium-section-head">
+        <h2>Shop by<br>workspace.</h2>
+        <p>Four directions, each composed around a distinct way of working. Start with a mood, then refine every object.</p>
       </div>
-    </section>
-
-    <!-- Featured Catalog -->
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-      <div class="flex items-center justify-between gap-4 mb-5">
-        <h2 class="text-xl font-bold tracking-tight text-slate-900">Featured catalog</h2>
-        <a href="products.html" class="text-xs font-semibold text-blue-700 hover:text-blue-800 transition-colors" id="see-all-link">
-          See all products
+      <div class="premium-collection-grid">
+        <a href="products.html?category=Keyboards" class="premium-collection">
+          <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1200&q=82" alt="Minimal workspace">
+          <div class="premium-collection-copy"><h3>Minimal Workspace</h3><span>Quiet tools · clear surfaces · better focus</span></div>
+        </a>
+        <a href="products.html?category=Keyboards" class="premium-collection">
+          <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=900&q=82" alt="Gaming desk">
+          <div class="premium-collection-copy"><h3>Gaming Desk</h3><span>RGB · tactile · responsive</span></div>
+        </a>
+        <a href="products.html?category=Studio+audio" class="premium-collection">
+          <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=900&q=82" alt="Creator studio">
+          <div class="premium-collection-copy"><h3>Creator Studio</h3><span>Audio · monitors · control</span></div>
+        </a>
+        <a href="products.html?category=Task+lighting" class="premium-collection">
+          <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=900&q=82" alt="Productivity desk">
+          <div class="premium-collection-copy"><h3>Productivity Essentials</h3><span>Lighting · ergonomics · flow</span></div>
         </a>
       </div>
+    </section>
 
-      <div id="featured-status" class="hidden text-sm text-slate-500 py-8 text-center"></div>
+    <section class="premium-section">
+      <div class="premium-section-head">
+        <h2>New objects<br>for daily work.</h2>
+        <a href="products.html" id="see-all-link" class="premium-btn secondary">See all products</a>
+      </div>
+      <div id="category-pills" class="premium-nav-links" style="margin-bottom:24px;overflow-x:auto;padding-bottom:8px">
+        <button type="button" data-category="" class="cat-pill premium-btn secondary">All gear</button>
+        <button type="button" data-category="Keyboards" class="cat-pill premium-btn secondary">Keyboards</button>
+        <button type="button" data-category="Studio audio" class="cat-pill premium-btn secondary">Studio audio</button>
+        <button type="button" data-category="Task lighting" class="cat-pill premium-btn secondary">Lighting</button>
+        <button type="button" data-category="USB-C docks" class="cat-pill premium-btn secondary">Docks</button>
+      </div>
+      <div id="featured-status" hidden></div>
+      <div id="featured-grid" class="premium-product-grid"></div>
+    </section>
 
-      <div id="featured-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        <!-- Product cards injected by js/home.js -->
+    <section class="premium-section">
+      <div class="premium-feature-grid">
+        <article class="premium-feature">
+          <span class="premium-kicker" style="color:#8d9398">Signature experience</span>
+          <h3>See the whole desk before it exists.</h3>
+          <p>Jontro 3D Builder lets you place, rotate, recolor, and compare desk objects in a live 3D workspace, then add the complete setup to your cart.</p>
+          <a href="jontro-3d-builder.html" class="premium-btn acid" style="margin-top:22px">Enter Jontro 3D Builder</a>
+          <img src="https://images.unsplash.com/photo-1593642532400-2682810df593?auto=format&fit=crop&w=1100&q=82" alt="3D desk workspace">
+        </article>
+        <article class="premium-feature light">
+          <span class="premium-kicker">Curated setup</span>
+          <h3>Your desk, composed with intention.</h3>
+          <p>Choose a ready-made direction, then adjust the product mix, budget, lighting, and materials to match the way you work.</p>
+          <button type="button" id="add-hero-kit-btn" class="premium-btn" style="margin-top:22px">Add featured kit to cart</button>
+          <img src="https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1100&q=82" alt="Curated desk setup">
+        </article>
       </div>
     </section>
 
-    <!-- Value Strip -->
-    <section id="delivery" class="bg-slate-100/90 border-t border-slate-200">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 sm:grid-cols-3 gap-6">
+    <section id="inspiration" class="premium-section">
+      <div class="premium-inspiration">
         <div>
-          <h3 class="text-sm font-bold text-slate-900 mb-1">Under 2s page load</h3>
-          <p class="text-xs text-slate-500">Optimized asset pipeline &amp; edge cache.</p>
+          <span class="premium-kicker" style="color:#9ca1a5">Inspiration</span>
+          <h2>Workspaces worth looking at.</h2>
+          <p>Editorial studies of light, texture, proportion, and the objects that make a desk feel complete.</p>
+          <a href="products.html" class="premium-btn acid">Explore objects</a>
         </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 mb-1">bKash, Nagad &amp; SSLCommerz</h3>
-          <p class="text-xs text-slate-500">Encrypted login + Cash on Delivery across 64 districts.</p>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900 mb-1">Direct seller messaging</h3>
-          <p class="text-xs text-slate-500">Real-time inquiries &amp; order support.</p>
+        <div class="premium-inspiration-grid">
+          <img src="https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=700&q=78" alt="Workspace inspiration">
+          <img src="https://images.unsplash.com/photo-1593642632823-8f785ba67e45?auto=format&fit=crop&w=700&q=78" alt="Gaming workspace inspiration">
+          <img src="https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?auto=format&fit=crop&w=700&q=78" alt="Creator workspace inspiration">
         </div>
       </div>
     </section>
   </main>
-
   <div id="footer"></div>
-
-  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/navbar.js?v=4"></script>
   <script type="module" src="js/home.js"></script>
   <script type="module" src="js/global-effects.js"></script>
 </body>

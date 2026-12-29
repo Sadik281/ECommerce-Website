@@ -3,6 +3,9 @@
 
 import { api } from './api.js';
 import { saveSession } from './auth.js';
+import { renderNavbar } from './navbar.js?v=3';
+
+renderNavbar();
 
 const form = document.getElementById('login-form');
 const emailInput = document.getElementById('email');
