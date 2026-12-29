@@ -68,7 +68,6 @@ async function loadChat() {
 function renderMessages(messages) {
   chatMessages.innerHTML = '';
   messages.forEach((message) => {
-    // CHECK: backend field name
     const mine = String(message.sender_id) === String(me.id);
     const bubble = document.createElement('div');
     bubble.className = mine ? 'mb-2 flex justify-end' : 'mb-2 flex justify-start';
@@ -113,7 +112,7 @@ sendForm.addEventListener('submit', async (event) => {
   } catch (error) {
     errorMessage.textContent = error.message;
   } finally {
-    sendButton.disabled = messageInput.value.trim().length === 0;
+    sendButton.disabled = messageInput.value.trim().length === 0 || !conversationId;
   }
 });
 
