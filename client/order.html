@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order tracking - Jontro</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+  <div id="navbar"></div>
+  <main class="shop-main">
+    <div class="shop-heading">
+      <p class="shop-eyebrow">Order history</p>
+      <h1 id="order-title">Order details</h1>
+      <a class="shop-secondary" href="orders.html">Back to order history</a>
+    </div>
+    <p id="shop-status" class="shop-status" role="status">Loading order...</p>
+    <div id="order-layout" class="grid gap-5" hidden>
+      <section id="eta-banner" class="rounded-2xl border border-blue-200 bg-blue-50 p-5">
+        <p class="text-xs font-bold uppercase tracking-wide text-blue-700">Estimated delivery</p>
+        <p id="eta-date" class="mt-1 text-xl font-extrabold text-slate-900"></p>
+      </section>
+      <section class="jontro-card p-5">
+        <h2 class="mb-6 text-lg font-bold">Delivery progress</h2>
+        <div id="tracking-timeline" class="grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
+      </section>
+      <div class="shop-layout">
+        <section class="shop-stack">
+          <div class="shop-panel"><h2>Items</h2><div id="order-items" class="shop-stack"></div></div>
+          <div class="shop-panel"><h2>Status event log</h2><div id="order-events" class="shop-stack"></div></div>
+        </section>
+        <aside class="shop-panel shop-summary">
+          <h2>Shipping address</h2>
+          <div id="order-shipping"></div>
+          <div class="shop-row"><span>Total</span><strong id="order-total"></strong></div>
+          <button id="pay-order" class="shop-primary" type="button" hidden>Mark as paid</button>
+          <p id="pay-error" class="shop-error" role="alert" hidden></p>
+        </aside>
+      </div>
+    </div>
+  </main>
+  <div id="footer"></div>
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/order.js"></script>
+</body>
+</html>

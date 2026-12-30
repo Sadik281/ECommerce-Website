@@ -1,6 +1,10 @@
 CREATE DATABASE IF NOT EXISTS ecommerce_db;
 USE ecommerce_db;
 
+-- CHECK: backend admin role needed
+-- Add `admin` to the users role enum/allowed values in Member 1's users table
+-- before registering or authenticating administrator accounts.
+
 -- Keep the existing users table created by Member 1 as it is.
 -- The users table must exist before creating products and cart_items.
 

@@ -170,6 +170,7 @@ export const MOCK_PRODUCTS = [
 // Demo cart, stock and orders persist in this browser tab.
 const savedStock = JSON.parse(sessionStorage.getItem('jontro-demo-stock') || '{}');
 for (const product of MOCK_PRODUCTS) {
+  product.seller_id = product.seller_id || 99;
   if (savedStock[product.id] !== undefined) product.stock = savedStock[product.id];
 }
 const defaultCart = [
@@ -177,7 +178,23 @@ const defaultCart = [
   { product_id: 2, quantity: 1 },
 ];
 let mockCartItems = JSON.parse(sessionStorage.getItem('jontro-demo-cart') || 'null') || defaultCart;
-let mockOrders = JSON.parse(sessionStorage.getItem('jontro-demo-orders') || '[]');
+let mockOrders = JSON.parse(sessionStorage.getItem('jontro-demo-orders') || 'null') || [
+  {
+    id: 101,
+    total: 26500,
+    status: 'Packed',
+    created_at: new Date(Date.now() - 86400000).toISOString(),
+    shipping_name: 'Shakib Ahmed',
+    shipping_address: 'House 12, Road 5',
+    city: 'Dhaka',
+    postal_code: '1207',
+    items: [{ name: 'Mode Envoy 65% Keyboard', quantity: 1, unit_price: 26500 }],
+    status_events: [
+      { status: 'Placed', changed_at: new Date(Date.now() - 172800000).toISOString() },
+      { status: 'Packed', changed_at: new Date(Date.now() - 86400000).toISOString() },
+    ],
+  },
+];
 
 function saveDemo() {
   sessionStorage.setItem('jontro-demo-cart', JSON.stringify(mockCartItems));
@@ -216,7 +233,8 @@ export async function handleMockRequest(path, options = {}) {
 
   // Auth
   if (pathname === '/auth/login' && method === 'POST') {
-    const role = body.email && body.email.includes('seller') ? 'seller' : 'customer';
+    const email = String(body.email || '').toLowerCase();
+    const role = email.includes('admin') ? 'admin' : email.includes('seller') ? 'seller' : 'customer';
     return {
       token: 'mock-jwt-token-jontro',
       user: {
@@ -233,18 +251,23 @@ export async function handleMockRequest(path, options = {}) {
       id: 101,
       name: body.name || 'New User',
       email: body.email || 'new@jontro.bd',
-      role: body.role || 'customer',
+      role: body.role === 'seller' ? 'seller' : 'customer',
     };
   }
 
   if (pathname === '/users/me' && method === 'GET') {
     const role = localStorage.getItem('role') || 'customer';
     return {
-      id: role === 'seller' ? 99 : 1,
-      name: role === 'seller' ? 'Jontro Verified Seller' : 'Shakib Ahmed',
-      email: role === 'seller' ? 'seller@jontro.bd' : 'shakib@jontro.bd',
+      id: role === 'seller' ? 99 : role === 'admin' ? 77 : 1,
+      name: role === 'seller' ? 'Jontro Verified Seller' : role === 'admin' ? 'Jontro Administrator' : 'Shakib Ahmed',
+      email: role === 'seller' ? 'seller@jontro.bd' : role === 'admin' ? 'admin@jontro.bd' : 'shakib@jontro.bd',
       role,
     };
+  }
+
+  if (pathname === '/users/me' && method === 'PUT') {
+    // CHECK: backend field name (currentPassword/newPassword) may differ
+    return { message: 'Profile updated successfully', user: { name: body.name || 'Shakib Ahmed' } };
   }
 
   // Products list with query filters
@@ -373,6 +396,97 @@ export async function handleMockRequest(path, options = {}) {
       saveDemo();
       return { orderId: order.id, status: 'Paid', message: 'Order paid successfully.' };
     }
+  }
+
+  const statusMatch = pathname.match(/^\/orders\/(\d+)\/status$/);
+  if (statusMatch && method === 'PUT') {
+    const order = mockOrders.find((entry) => entry.id === Number(statusMatch[1]));
+    if (!order) throw new Error('Order not found');
+    order.status = body.status;
+    order.status_events.push({ status: body.status, changed_at: new Date().toISOString() });
+    saveDemo();
+    return { orderId: order.id, status: order.status };
+  }
+
+  // Conversation list and messages
+  if (pathname === '/messages/conversations' && method === 'GET') {
+    // CHECK: backend /messages/conversations endpoint needed
+    return [
+      { id: 'seller-99', participant_name: 'Jontro Verified Seller', participant_id: 99, unread: 2, preview: 'Your order has been packed.', timestamp: new Date().toISOString(), type: 'Seller', order_id: 101, product_id: null },
+      { id: 'support-7', participant_name: 'Jontro Support', participant_id: 7, unread: 0, preview: 'How can we help?', timestamp: new Date(Date.now() - 3600000).toISOString(), type: 'Support', order_id: null, product_id: null },
+      { id: 'customer-42', participant_name: 'Customer 42', participant_id: 42, unread: 1, preview: 'Is this product available?', timestamp: new Date(Date.now() - 7200000).toISOString(), type: 'Customer', order_id: null, product_id: 1 },
+    ];
+  }
+
+  if (pathname === '/messages' && method === 'GET') {
+    const conversationId = url.searchParams.get('conversationId');
+    if (!conversationId) throw new Error('conversationId is required');
+    const otherId = conversationId.replace(/\D/g, '') || '99';
+    const now = Date.now();
+    return [
+      { id: 1, sender_id: Number(otherId), receiver_id: 1, body: 'Hi! Thanks for reaching out.', sent_at: new Date(now - 600000).toISOString(), product_id: conversationId.includes('1') ? 1 : null, order_id: conversationId.includes('101') ? 101 : null },
+      { id: 2, sender_id: 1, receiver_id: Number(otherId), body: 'Could you share an update?', sent_at: new Date(now - 300000).toISOString() },
+      { id: 3, sender_id: Number(otherId), receiver_id: 1, body: 'Your request is being handled now.', sent_at: new Date(now - 120000).toISOString() },
+    ];
+  }
+
+  if (pathname === '/messages' && method === 'POST') {
+    return { id: Date.now(), sender_id: 1, receiver_id: body.receiver_id, body: body.body, product_id: body.product_id || null, order_id: body.order_id || null, sent_at: new Date().toISOString() };
+  }
+
+  // Mock seller and admin operations
+  if (pathname === '/bundles' && method === 'POST') {
+    return { id: Date.now(), name: body.name, bundle_price: body.bundle_price, product_ids: body.product_ids };
+  }
+
+  if (pathname === '/products' && ['POST', 'PUT'].includes(method)) {
+    if (method === 'POST') {
+      const product = { id: 1000 + MOCK_PRODUCTS.length, seller_id: 99, name: body.name, description: body.description, price: body.price, stock: body.stock, category: body.category, image_url: body.image_url };
+      MOCK_PRODUCTS.push(product);
+      return product;
+    }
+  }
+
+  const mockProductWrite = pathname.match(/^\/products\/(\d+)$/);
+  if (mockProductWrite && method === 'PUT') {
+    const product = MOCK_PRODUCTS.find((item) => item.id === Number(mockProductWrite[1]));
+    if (!product) throw new Error('Product not found');
+    Object.assign(product, body);
+    saveDemo();
+    return product;
+  }
+  if (mockProductWrite && method === 'DELETE') {
+    const index = MOCK_PRODUCTS.findIndex((item) => item.id === Number(mockProductWrite[1]));
+    if (index >= 0) MOCK_PRODUCTS.splice(index, 1);
+    saveDemo();
+    return { message: 'Product deleted' };
+  }
+
+  // CHECK: backend /admin/* endpoints needed
+  if (pathname === '/admin/analytics' && method === 'GET') {
+    return { totalSales: 284500, totalOrders: mockOrders.length || 18, totalSellers: 12, openTickets: 5 };
+  }
+  if (pathname === '/admin/sellers' && method === 'GET') {
+    return [
+      { id: 99, name: 'Jontro Verified Seller', product_count: 14, revenue: 86500, status: 'Active' },
+      { id: 100, name: 'Studio Hub BD', product_count: 8, revenue: 54200, status: 'Pending' },
+      { id: 101, name: 'Desk Works', product_count: 21, revenue: 119400, status: 'Suspended' },
+    ];
+  }
+  if (pathname === '/admin/tickets' && method === 'GET') {
+    return [
+      { id: 501, subject: 'Payment confirmation', party: 'Customer', conversation_id: 'support-7', status: 'Open' },
+      { id: 502, subject: 'Stock mismatch', party: 'Seller', conversation_id: 'seller-99', status: 'Open' },
+    ];
+  }
+
+  if (pathname === '/orders' && method === 'GET' && localStorage.getItem('role') === 'admin') {
+    // CHECK: backend endpoint /admin/orders or admin-scoped /orders needed
+    return mockOrders.length ? mockOrders : [
+      { id: 101, total: 26500, status: 'Packed', created_at: new Date().toISOString(), customer_name: 'Shakib Ahmed' },
+      { id: 102, total: 41900, status: 'In transit', created_at: new Date(Date.now() - 86400000).toISOString(), customer_name: 'Nusrat Jahan' },
+      { id: 103, total: 18900, status: 'Delivered', created_at: new Date(Date.now() - 172800000).toISOString(), customer_name: 'Rafi Hasan' },
+    ];
   }
 
   return { message: 'Mock endpoint not implemented' };

@@ -54,10 +54,11 @@ export function renderNavbar() {
     ? `
       <a href="orders.html" class="text-sm ${navLinkClass('orders.html', activePage)}">Orders</a>
       <a href="messages.html" class="text-sm ${navLinkClass('messages.html', activePage)}">Messages</a>
-      ${role === 'seller' ? `
+      ${role === 'seller' || role === 'admin' ? `
         <a href="seller.html" class="text-sm ${navLinkClass('seller.html', activePage)}">Seller Dashboard</a>
         <a href="bundle.html" class="text-sm ${navLinkClass('bundle.html', activePage)}">Bundles</a>
       ` : ''}
+      ${role === 'admin' ? `<a href="admin.html" class="text-sm ${navLinkClass('admin.html', activePage)}">Admin Dashboard</a>` : ''}
       <a href="profile.html" class="text-sm ${navLinkClass('profile.html', activePage)}">Profile</a>
       <button type="button" id="logout-btn" class="text-sm font-medium text-slate-600 hover:text-red-600 transition-colors">Logout</button>
     `
@@ -70,10 +71,11 @@ export function renderNavbar() {
     ? `
       <a href="orders.html" class="block py-2 text-sm ${navLinkClass('orders.html', activePage)}">Orders</a>
       <a href="messages.html" class="block py-2 text-sm ${navLinkClass('messages.html', activePage)}">Messages</a>
-      ${role === 'seller' ? `
+      ${role === 'seller' || role === 'admin' ? `
         <a href="seller.html" class="block py-2 text-sm ${navLinkClass('seller.html', activePage)}">Seller Dashboard</a>
         <a href="bundle.html" class="block py-2 text-sm ${navLinkClass('bundle.html', activePage)}">Bundles</a>
       ` : ''}
+      ${role === 'admin' ? `<a href="admin.html" class="block py-2 text-sm ${navLinkClass('admin.html', activePage)}">Admin Dashboard</a>` : ''}
       <a href="profile.html" class="block py-2 text-sm ${navLinkClass('profile.html', activePage)}">Profile</a>
       <button type="button" id="logout-btn-mobile" class="block w-full text-left py-2 text-sm font-medium text-slate-600 hover:text-red-600">Logout</button>
     `
@@ -162,6 +164,26 @@ export function renderNavbar() {
         </nav>
       </div>
     </header>
+    <nav class="fixed inset-x-0 bottom-0 z-50 md:hidden border-t border-slate-200 bg-white/95 backdrop-blur px-2 pb-[env(safe-area-inset-bottom)]" aria-label="Mobile bottom navigation">
+      <div class="h-16 grid grid-cols-5 items-center">
+        <a href="index.html" class="flex flex-col items-center gap-1 text-[10px] ${activePage === 'index.html' || activePage === 'mobile.html' ? 'text-blue-700 font-bold' : 'text-slate-500'}">
+          <span aria-hidden="true">⌂</span><span>Home</span>
+        </a>
+        <a href="products.html" class="flex flex-col items-center gap-1 text-[10px] ${activePage === 'products.html' ? 'text-blue-700 font-bold' : 'text-slate-500'}">
+          <span aria-hidden="true">▦</span><span>Products</span>
+        </a>
+        <a href="cart.html" class="relative flex flex-col items-center gap-1 text-[10px] ${activePage === 'cart.html' || activePage === 'checkout.html' ? 'text-blue-700 font-bold' : 'text-slate-500'}">
+          <span aria-hidden="true">□</span><span>Cart</span>
+          <span data-cart-count class="absolute -top-1 left-1/2 ml-2 min-w-4 h-4 px-1 rounded-full bg-blue-700 text-white text-[9px] leading-4 text-center">0</span>
+        </a>
+        <a href="orders.html" class="flex flex-col items-center gap-1 text-[10px] ${activePage === 'orders.html' || activePage === 'order.html' ? 'text-blue-700 font-bold' : 'text-slate-500'}">
+          <span aria-hidden="true">▤</span><span>Orders</span>
+        </a>
+        <a href="${loggedIn ? 'profile.html' : 'login.html'}" class="flex flex-col items-center gap-1 text-[10px] ${activePage === 'profile.html' ? 'text-blue-700 font-bold' : 'text-slate-500'}">
+          <span aria-hidden="true">○</span><span>Profile</span>
+        </a>
+      </div>
+    </nav>
   `;
 
   // Wire up mobile menu toggle

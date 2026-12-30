@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Jontro Mobile Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div id="navbar"></div>
+  <main class="mx-auto w-full max-w-md px-3 pb-24 overflow-x-hidden">
+    <section class="mt-3 rounded-2xl bg-slate-900 px-4 py-5 text-white">
+      <p class="text-xs font-semibold text-blue-300">Jontro mobile store</p>
+      <h1 class="mt-1 text-2xl font-extrabold leading-tight">Build a desk that works.</h1>
+      <p class="mt-2 text-xs leading-relaxed text-slate-300">Verified gear, fast delivery, and direct seller support.</p>
+      <div class="mt-4 flex gap-2">
+        <a href="setup-studio.html" class="rounded-lg bg-blue-600 px-3 py-2 text-xs font-bold">Quick setup</a>
+        <a href="products.html" class="rounded-lg border border-slate-600 px-3 py-2 text-xs font-bold">All products</a>
+      </div>
+    </section>
+    <section class="mt-4">
+      <div id="mobile-categories" class="flex gap-2 overflow-x-auto pb-2">
+        <button type="button" data-category="" class="shrink-0 rounded-full bg-slate-900 px-3 py-2 text-xs font-bold text-white">All</button>
+        <button type="button" data-category="Keyboards" class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold">Keyboards</button>
+        <button type="button" data-category="Studio audio" class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold">Audio</button>
+        <button type="button" data-category="Task lighting" class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold">Lighting</button>
+        <button type="button" data-category="USB-C docks" class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-bold">Docks</button>
+      </div>
+    </section>
+    <section class="mt-3">
+      <div id="mobile-status" class="py-8 text-center text-sm text-slate-500"></div>
+      <div id="mobile-grid" class="mobile-store-grid grid grid-cols-2 gap-3"></div>
+    </section>
+  </main>
+  <div id="footer" class="hidden md:block"></div>
+  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/mobile.js"></script>
+</body>
+</html>

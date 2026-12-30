@@ -85,6 +85,16 @@ export function renderProductCard(product) {
   `;
 }
 
+export function renderCompactProductCard(product) {
+  const card = renderProductCard(product);
+  return card
+    .replace('jontro-card jontro-card-hover p-4', 'jontro-card jontro-card-hover compact-card')
+    .replace('block rounded-xl ', 'compact-media block rounded-xl ')
+    .replace('h-40 mb-4', 'mb-3')
+    .replace(/text-lg font-extrabold/g, 'compact-price text-base font-extrabold')
+    .replace('h-8 px-3.5', 'h-8 px-2.5');
+}
+
 /**
  * Attach click handlers to all [data-add-to-cart] buttons inside container.
  */
