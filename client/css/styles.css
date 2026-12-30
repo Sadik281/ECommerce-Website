@@ -19,6 +19,17 @@ body {
   overflow-x: hidden;
 }
 
+@media (max-width: 390px) {
+  body { padding-bottom: 64px; }
+  .mobile-store-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .jontro-card { min-width: 0; }
+  .compact-card { padding: 10px; }
+  .compact-card .compact-media { height: 112px; }
+  .compact-card h3 { font-size: 12px; }
+  .compact-card .compact-price { font-size: 15px; }
+  .shop-fields { grid-template-columns: 1fr; }
+}
+
 /* Smooth focus ring for accessibility */
 input:focus-visible,
 select:focus-visible,

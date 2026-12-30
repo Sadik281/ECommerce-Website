@@ -52,7 +52,21 @@ export function requireLogin() {
  * Protect pages that are only for sellers.
  */
 export function requireSeller() {
-  if (!isLoggedIn() || getRole() !== 'seller') {
+  const role = getRole();
+  // CHECK: backend admin role needed
+  if (!isLoggedIn() || !['seller', 'admin'].includes(role)) {
+    window.location.href = 'index.html';
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Protect pages that are only for administrators.
+ * // CHECK: backend admin role needed
+ */
+export function requireAdmin() {
+  if (!isLoggedIn() || getRole() !== 'admin') {
     window.location.href = 'index.html';
     return false;
   }

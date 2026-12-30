@@ -32,7 +32,7 @@ async function loadProducts() {
       label.className = 'flex items-center gap-2';
       label.innerHTML = `
         <input type="checkbox" value="${product.id}" data-price="${product.price}" class="h-4 w-4">
-        <span>${escapeHtml(product.name)} - $${Number(product.price).toFixed(2)}</span>`;
+        <span>${escapeHtml(product.name)} - ৳${Number(product.price).toLocaleString('en-US')}</span>`;
       options.appendChild(label);
     });
   } catch (error) {
@@ -57,8 +57,8 @@ function updateTotals() {
   const bundlePrice = Number(priceInput.value);
   const savings = bundlePrice > 0 ? sum - bundlePrice : sum;
 
-  sumElement.textContent = `$${sum.toFixed(2)}`;
-  savingsElement.textContent = `$${savings.toFixed(2)}`;
+  sumElement.textContent = `৳${sum.toLocaleString('en-US')}`;
+  savingsElement.textContent = `৳${savings.toLocaleString('en-US')}`;
 
   const valid = nameInput.value.trim().length > 0
     && selected.length >= 2

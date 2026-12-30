@@ -37,5 +37,5 @@ export function summaryLine(name, quantity, amount) {
 }
 
 export function orderLink(id) {
-  return 'order-detail.html?id=' + encodeURIComponent(id);
+  return 'order.html?id=' + encodeURIComponent(id);
 }
