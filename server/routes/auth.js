@@ -1,13 +1,21 @@
 const express = require('express');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const { rateLimit } = require('express-rate-limit');
 const pool = require('../db');
 
 const router = express.Router();
 const ALLOWED_ROLES = new Set(['customer', 'seller']);
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { message: 'Too many attempts. Please try again later.' },
+});
 
 // POST /api/auth/register
-router.post('/register', async (req, res) => {
+router.post('/register', authLimiter, async (req, res) => {
   try {
     const { name, email, password, role } = req.body || {};
 
@@ -65,7 +73,7 @@ router.post('/register', async (req, res) => {
 });
 
 // POST /api/auth/login
-router.post('/login', async (req, res) => {
+router.post('/login', authLimiter, async (req, res) => {
   try {
     const { email, password } = req.body || {};
 
@@ -96,8 +104,14 @@ router.post('/login', async (req, res) => {
       { expiresIn: '1h' }
     );
 
+    res.cookie('auth', token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === 'production',
+      sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+      maxAge: 60 * 60 * 1000,
+      path: '/',
+    });
     return res.status(200).json({
-      token,
       user: {
         id: user.id,
         name: user.name,
@@ -105,10 +119,21 @@ router.post('/login', async (req, res) => {
         role: user.role,
       },
     });
+
   } catch (err) {
     console.error('Login error:', err.message);
     return res.status(500).json({ message: 'Internal server error.' });
   }
+});
+
+router.post('/logout', (req, res) => {
+  res.clearCookie('auth', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    path: '/',
+  });
+  return res.status(200).json({ message: 'Logged out.' });
 });
 
 module.exports = router;

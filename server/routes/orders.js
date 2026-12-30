@@ -12,8 +12,8 @@ function parseOrderId(rawId) {
   return id;
 }
 
-// POST /api/orders/:id/pay (owner only)
-router.post('/:id/pay', verifyToken, async (req, res) => {
+// POST /api/orders/:id/pay (admin/system only)
+router.post('/:id/pay', verifyToken, requireRole('admin'), async (req, res) => {
   const orderId = parseOrderId(req.params.id);
   if (!orderId) {
     return res.status(400).json({ message: 'Invalid order id.' });
@@ -28,8 +28,7 @@ router.post('/:id/pay', verifyToken, async (req, res) => {
       [orderId]
     );
 
-    // Return 404 for both missing orders and orders owned by someone else
-    if (rows.length === 0 || Number(rows[0].user_id) !== Number(req.user.id)) {
+    if (rows.length === 0) {
       await conn.rollback();
       return res.status(404).json({ message: 'Order not found.' });
     }
@@ -143,8 +142,8 @@ router.get('/:id', verifyToken, async (req, res) => {
   }
 });
 
-// PUT /api/orders/:id/status (seller only, must sell at least one product in the order)
-router.put('/:id/status', verifyToken, requireRole('seller'), async (req, res) => {
+// PUT /api/orders/:id/status (seller owns an item, or admin)
+router.put('/:id/status', verifyToken, requireRole('seller', 'admin'), async (req, res) => {
   const orderId = parseOrderId(req.params.id);
   if (!orderId) {
     return res.status(400).json({ message: 'Invalid order id.' });
@@ -172,21 +171,21 @@ router.put('/:id/status', verifyToken, requireRole('seller'), async (req, res) =
       return res.status(404).json({ message: 'Order not found.' });
     }
 
-    // Verify this seller owns at least one product in the order
-    const [sellerCheck] = await conn.execute(
-      `SELECT oi.id
-       FROM order_items oi
-       JOIN products p ON oi.product_id = p.id
-       WHERE oi.order_id = ? AND p.seller_id = ?
-       LIMIT 1`,
-      [orderId, req.user.id]
-    );
-
-    if (sellerCheck.length === 0) {
-      await conn.rollback();
-      return res.status(403).json({
-        message: 'Forbidden. You do not sell any product in this order.',
-      });
+    if (req.user.role === 'seller') {
+      const [sellerCheck] = await conn.execute(
+        `SELECT oi.id
+         FROM order_items oi
+         JOIN products p ON oi.product_id = p.id
+         WHERE oi.order_id = ? AND p.seller_id = ?
+         LIMIT 1`,
+        [orderId, req.user.id]
+      );
+      if (sellerCheck.length === 0) {
+        await conn.rollback();
+        return res.status(403).json({
+          message: 'Forbidden. You do not sell any product in this order.',
+        });
+      }
     }
 
     await conn.execute(

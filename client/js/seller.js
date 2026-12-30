@@ -86,7 +86,8 @@ form.addEventListener('submit', async (event) => {
     price,
     category: document.getElementById('category').value.trim(),
     stock,
-    image_url: document.getElementById('image-url').value.trim()
+    image_url: document.getElementById('image-url').value.trim(),
+    model_url: document.getElementById('model-url').value.trim()
   };
   const message = document.getElementById('product-message');
   try {
@@ -118,6 +119,7 @@ rows.addEventListener('click', async (event) => {
     document.getElementById('stock').value = product.stock || 0;
     document.getElementById('category').value = product.category || '';
     document.getElementById('image-url').value = product.image_url || '';
+    document.getElementById('model-url').value = product.model_url || '';
     document.getElementById('description').value = product.description || '';
     document.getElementById('form-title').textContent = 'Edit product';
     document.getElementById('save-button').textContent = 'Save changes';

@@ -20,13 +20,20 @@ export async function loadCatalog(filters = {}) {
     for (let page = 1; ; page++) {
       const params = new URLSearchParams({ page: String(page) });
       if (category) params.set('category', category);
-      for (const key of ['search', 'minPrice', 'maxPrice']) {
+      for (const key of ['search', 'minPrice', 'maxPrice', 'sort']) {
         if (filters[key]) params.set(key, filters[key]);
       }
+      const countParams = new URLSearchParams();
+      if (category) countParams.set('category', category);
+      for (const key of ['search', 'minPrice', 'maxPrice']) {
+        if (filters[key]) countParams.set(key, filters[key]);
+      }
+      const countData = await api('/products/count?' + countParams.toString());
+      const total = Number(countData.total) || 0;
       const data = await api('/products?' + params.toString());
       const batch = Array.isArray(data) ? data : data.products || [];
       rows.push(...batch);
-      if (batch.length < 12) break;
+      if (page >= Math.ceil(total / 12)) break;
     }
     return rows;
   }));

@@ -112,6 +112,7 @@ async function fetchAndRender(state) {
       categories: state.category.split(',').filter(Boolean),
       minPrice: state.minPrice,
       maxPrice: state.maxPrice,
+      sort: state.sort,
     });
     if (request !== renderRequest) return;
 

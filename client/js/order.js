@@ -1,4 +1,5 @@
-import { api, formatBDT } from './api.js';
+import { api, formatBDT, MOCK } from './api.js';
+import { getRole } from './auth.js';
 import { requireLogin } from './auth.js';
 import { dateLabel, escapeText } from './shop-api.js';
 
@@ -48,7 +49,7 @@ async function loadOrder() {
   document.getElementById('order-shipping').innerHTML =
     `<p class="font-bold">${escapeText(order.shipping_name)}</p><p class="shop-muted">${escapeText(order.shipping_address)}<br>${escapeText(order.city)} ${escapeText(order.postal_code)}</p>`;
   document.getElementById('order-total').textContent = formatBDT(order.total);
-  document.getElementById('pay-order').hidden = order.status !== 'Placed';
+  document.getElementById('pay-order').hidden = order.status !== 'Placed' || (!MOCK && getRole() !== 'admin');
   document.getElementById('order-layout').hidden = false;
   status.hidden = true;
 }

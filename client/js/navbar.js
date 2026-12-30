@@ -1,5 +1,6 @@
 import { api } from './api.js';
 import { isLoggedIn, getRole, logout } from './auth.js';
+import { getWishlist as loadWishlist } from './wishlist.js';
 
 const NAV_CSS = 'css/navbar.css';
 const RECENT_SEARCHES_KEY = 'jontro-recent-searches';
@@ -116,7 +117,7 @@ function saveRecentSearch(term) {
   localStorage.setItem(RECENT_SEARCHES_KEY, JSON.stringify(next));
 }
 
-function getWishlist() {
+function getLocalWishlist() {
   try {
     return JSON.parse(localStorage.getItem(WISHLIST_KEY) || '[]');
   } catch {
@@ -124,10 +125,10 @@ function getWishlist() {
   }
 }
 
-function renderWishlist() {
+async function renderWishlist() {
   const mount = document.getElementById('j-wishlist-items');
   if (!mount) return;
-  const items = getWishlist();
+  const items = await loadWishlist();
   if (!items.length) {
     mount.innerHTML = '<div class="j-wishlist-empty"><strong>No saved items yet</strong><span>Use the heart on products to keep them close.</span><a href="products.html">Browse products</a></div>';
     return;
@@ -375,6 +376,7 @@ export function renderNavbar() {
   window.addEventListener('hashchange', navHashHandler);
   setHashActive();
   renderWishlist();
+  window.addEventListener('jontro:wishlist-change', renderWishlist);
   renderRecentSearches();
   updateCartBadge();
 }

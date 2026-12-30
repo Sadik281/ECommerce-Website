@@ -55,7 +55,7 @@ router.post('/checkout', verifyToken, requireRole('customer'), async (req, res) 
     for (const item of sortedItems) {
       const productId = Number(item.product_id);
       const qty = Number(item.quantity);
-      if (Number.isNaN(productId) || Number.isNaN(qty) || qty <= 0) {
+      if (Number.isNaN(productId) || Number.isNaN(qty) || qty <= 0 || qty > 999) {
         throw httpError(400, 'Invalid cart item quantity');
       }
 

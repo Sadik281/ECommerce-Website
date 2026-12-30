@@ -66,6 +66,12 @@ function validateProduct(body, partial = false) {
     }
     fields.image_url = body.image_url;
   }
+  if (body.model_url !== undefined) {
+    if (body.model_url !== null && typeof body.model_url !== 'string') {
+      return { error: 'model_url must be a string or null' };
+    }
+    fields.model_url = body.model_url;
+  }
 
   if (partial && Object.keys(fields).length === 0) {
     return { error: 'At least one product field is required' };
@@ -88,7 +94,7 @@ router.get('/', (req, res, next) => {
   next();
 }, async (req, res) => {
   try {
-    const { search, category, minPrice, maxPrice, page = '1' } = req.query;
+    const { search, category, minPrice, maxPrice, page = '1', sort = 'top-rated' } = req.query;
 
     // Validate page is a positive integer
     const pageNum = Number(page);
@@ -136,7 +142,13 @@ router.get('/', (req, res, next) => {
       params.push(max);
     }
 
-    sql += ' ORDER BY id ASC LIMIT ? OFFSET ?';
+    const sortMap = {
+      'price-asc': 'ORDER BY price ASC,id ASC',
+      'price-desc': 'ORDER BY price DESC,id DESC',
+      newest: 'ORDER BY id DESC',
+      'top-rated': 'ORDER BY id DESC',
+    };
+    sql += ` ${sortMap[sort] || sortMap['top-rated']} LIMIT ? OFFSET ?`;
     params.push(limit, offset);
 
     const [rows] = await pool.query(sql, params);
@@ -144,6 +156,46 @@ router.get('/', (req, res, next) => {
   } catch (err) {
     console.error('Error fetching products:', err);
     res.status(500).json({ message: 'Server error' });
+  }
+});
+
+router.get('/count', (req, res, next) => {
+  if (req.query.mine === 'true') return verifyToken(req, res, next);
+  next();
+}, async (req, res) => {
+  try {
+    const { search, category, minPrice, maxPrice } = req.query;
+    let sql = 'SELECT COUNT(*) AS total FROM products WHERE 1=1';
+    const params = [];
+    if (req.query.mine === 'true') {
+      sql += ' AND seller_id=?';
+      params.push(req.user.id);
+    }
+    if (search && search.trim()) {
+      sql += ' AND LOWER(name) LIKE LOWER(?)';
+      params.push(`%${search.trim()}%`);
+    }
+    if (category && category.trim()) {
+      sql += ' AND category=?';
+      params.push(category.trim());
+    }
+    if (minPrice !== undefined && minPrice !== '') {
+      const min = Number(minPrice);
+      if (!Number.isFinite(min) || min < 0) return res.status(400).json({ message: 'Invalid minPrice' });
+      sql += ' AND price>=?';
+      params.push(min);
+    }
+    if (maxPrice !== undefined && maxPrice !== '') {
+      const max = Number(maxPrice);
+      if (!Number.isFinite(max) || max < 0) return res.status(400).json({ message: 'Invalid maxPrice' });
+      sql += ' AND price<=?';
+      params.push(max);
+    }
+    const [[row]] = await pool.execute(sql, params);
+    return res.json({ total: Number(row.total) });
+  } catch (err) {
+    console.error('Product count error:', err.message);
+    return res.status(500).json({ message: 'Server error' });
   }
 });
 
@@ -176,7 +228,7 @@ router.get('/:id/frequently-bought', async (req, res) => {
     );
     const placeholders = ids.map(() => '?').join(', ');
     const [products] = await pool.execute(
-      `SELECT id, seller_id, name, price, category, stock, image_url
+      `SELECT id, seller_id, name, price, category, stock, image_url, model_url
        FROM products
        WHERE id IN (${placeholders})`,
       ids
@@ -195,6 +247,7 @@ router.get('/:id/frequently-bought', async (req, res) => {
           category: product.category,
           stock: Number(product.stock),
           image_url: product.image_url,
+          model_url: product.model_url,
           times_together: countMap.get(id) || 0,
         };
       }));
@@ -234,7 +287,7 @@ router.post('/', verifyToken, requireRole('seller'), async (req, res) => {
 
   try {
     const [result] = await pool.execute(
-      'INSERT INTO products (seller_id, name, description, price, category, stock, image_url) VALUES (?, ?, ?, ?, ?, ?, ?)',
+      'INSERT INTO products (seller_id, name, description, price, category, stock, image_url, model_url) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
       [
         req.user.id,
         fields.name,
@@ -243,6 +296,7 @@ router.post('/', verifyToken, requireRole('seller'), async (req, res) => {
         fields.category,
         fields.stock,
         fields.image_url === undefined ? null : fields.image_url,
+        fields.model_url === undefined ? null : fields.model_url,
       ]
     );
 

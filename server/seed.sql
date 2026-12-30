@@ -10,6 +10,16 @@ INSERT INTO products (seller_id, name, description, price, category, stock, imag
 (1, '1080p HD Webcam', 'Plug-and-play webcam with built-in dual noise-reducing mics.', 45.00, 'Electronics', 15, 'https://via.placeholder.com/300?text=Webcam'),
 (1, 'Portable Power Bank 20000mAh', 'High-capacity power bank with dual USB output ports.', 34.99, 'Electronics', 30, 'https://via.placeholder.com/300?text=Power+Bank'),
 
+
+UPDATE products
+SET model_url = CASE category
+  WHEN 'Keyboards' THEN 'assets/models/keyboards.glb'
+  WHEN 'Studio audio' THEN 'assets/models/headphones.glb'
+  WHEN 'Task lighting' THEN 'assets/models/desk-lamp.glb'
+  WHEN 'USB-C docks' THEN 'assets/models/organizers.glb'
+  WHEN 'Desk mats' THEN 'assets/models/desk-mat.glb'
+  ELSE 'assets/models/decorations.glb'
+END;
 -- Fashion (5)
 (1, 'Classic Cotton T-Shirt', 'Breathable 100% cotton crew-neck t-shirt for everyday wear.', 14.99, 'Fashion', 60, 'https://via.placeholder.com/300?text=T-Shirt'),
 (1, 'Slim Fit Denim Jeans', 'Stretchable dark blue denim jeans with a modern slim cut.', 39.99, 'Fashion', 35, 'https://via.placeholder.com/300?text=Jeans'),

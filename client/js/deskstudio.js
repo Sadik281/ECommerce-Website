@@ -20,15 +20,15 @@ const PRESETS = {
   'Creator Studio': ['Monitors','Keyboards','Mice','Speakers','Headphones','Decorations']
 };
 const FALLBACK_PRODUCTS = [
-  {id:101,name:'Ultrawide Studio Monitor',price:89000,category:'Monitors',stock:8,image_url:'',spec:'34-inch curved'},
-  {id:102,name:'Graphite Mechanical Keyboard',price:26500,category:'Keyboards',stock:14,image_url:'',spec:'65% hot-swap'},
-  {id:103,name:'Wireless Precision Mouse',price:8500,category:'Mice',stock:20,image_url:'',spec:'Wireless'},
-  {id:104,name:'Wool Desk Mat',price:6900,category:'Desk Mats',stock:22,image_url:'',spec:'90x40 cm'},
-  {id:105,name:'Architect Desk Lamp',price:12500,category:'Desk Lamps',stock:10,image_url:'',spec:'Warm/cool'},
-  {id:106,name:'Studio Headphones',price:18900,category:'Headphones',stock:7,image_url:'',spec:'Reference'},
-  {id:107,name:'Compact Studio Speakers',price:22000,category:'Speakers',stock:8,image_url:'',spec:'Pair'},
-  {id:108,name:'Cable Organizer',price:3200,category:'Organizers',stock:25,image_url:'',spec:'Aluminum'},
-  {id:109,name:'Mini Plant',price:4500,category:'Decorations',stock:15,image_url:'',spec:'Ceramic'}
+  {id:101,name:'Ultrawide Studio Monitor',price:89000,category:'Monitors',stock:8,image_url:'',model_url:'assets/models/monitors.glb',spec:'34-inch curved'},
+  {id:102,name:'Graphite Mechanical Keyboard',price:26500,category:'Keyboards',stock:14,image_url:'',model_url:'assets/models/keyboards.glb',spec:'65% hot-swap'},
+  {id:103,name:'Wireless Precision Mouse',price:8500,category:'Mice',stock:20,image_url:'',model_url:'assets/models/mice.glb',spec:'Wireless'},
+  {id:104,name:'Wool Desk Mat',price:6900,category:'Desk Mats',stock:22,image_url:'',model_url:'assets/models/desk-mat.glb',spec:'90x40 cm'},
+  {id:105,name:'Architect Desk Lamp',price:12500,category:'Desk Lamps',stock:10,image_url:'',model_url:'assets/models/desk-lamp.glb',spec:'Warm/cool'},
+  {id:106,name:'Studio Headphones',price:18900,category:'Headphones',stock:7,image_url:'',model_url:'assets/models/headphones.glb',spec:'Reference'},
+  {id:107,name:'Compact Studio Speakers',price:22000,category:'Speakers',stock:8,image_url:'',model_url:'assets/models/speakers.glb',spec:'Pair'},
+  {id:108,name:'Cable Organizer',price:3200,category:'Organizers',stock:25,image_url:'',model_url:'assets/models/organizers.glb',spec:'Aluminum'},
+  {id:109,name:'Mini Plant',price:4500,category:'Decorations',stock:15,image_url:'',model_url:'assets/models/decorations.glb',spec:'Ceramic'}
 ];
 
 const canvasHost = document.getElementById('ds-canvas');
@@ -254,10 +254,10 @@ function initThree() {
   async function loadHdri() {
     const status=document.getElementById('ds-render-status');
     try {
-      hdriTexture=await hdriLoader.loadAsync('https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/studio_small_03_1k.hdr');
+      hdriTexture=await hdriLoader.loadAsync('assets/hdri/studio_small_03_1k.hdr');
       hdriTexture.mapping=THREE.EquirectangularReflectionMapping;
       if(hdriEnabled)scene.environment=hdriTexture;
-      if(status)status.textContent='HDRI active · studio_small_03';
+      if(status)status.textContent=hdriEnabled?'HDRI active · studio_small_03':'RoomEnvironment active';
     } catch {
       scene.environment=roomEnvironmentTexture;
       if(status)status.textContent='HDRI unavailable · RoomEnvironment fallback active';
@@ -338,12 +338,44 @@ function setPbrEnabled(enabled){
   scene.traverse((o)=>{
     if(!o.isMesh||!o.material)return;
     const materials=Array.isArray(o.material)?o.material:[o.material];
-    materials.forEach((material)=>{
-      if(material.isMeshPhysicalMaterial){
-        material.envMapIntensity=enabled?1.15:.25;
-        material.clearcoat=enabled?.22:0;
+    const converted=materials.map((material)=>{
+      if(enabled&&material.isMeshStandardMaterial&&!material.isMeshPhysicalMaterial){
+        return new THREE.MeshPhysicalMaterial({
+          color:material.color?.clone(),
+          map:material.map,
+          normalMap:material.normalMap,
+          roughnessMap:material.roughnessMap,
+          metalnessMap:material.metalnessMap,
+          alphaMap:material.alphaMap,
+          transparent:material.transparent,
+          opacity:material.opacity,
+          side:material.side,
+          roughness:material.roughness,
+          metalness:material.metalness,
+          envMapIntensity:1.15,
+          clearcoat:.22,
+          clearcoatRoughness:.28,
+        });
       }
+      if(!enabled&&material.isMeshPhysicalMaterial){
+        return new THREE.MeshStandardMaterial({
+          color:material.color?.clone(),
+          map:material.map,
+          normalMap:material.normalMap,
+          roughnessMap:material.roughnessMap,
+          metalnessMap:material.metalnessMap,
+          alphaMap:material.alphaMap,
+          transparent:material.transparent,
+          opacity:material.opacity,
+          side:material.side,
+          roughness:material.roughness,
+          metalness:material.metalness,
+          envMapIntensity:.25,
+        });
+      }
+      return material;
     });
+    o.material=Array.isArray(o.material)?converted:converted[0];
   });
 }
 
@@ -389,7 +421,22 @@ function applyPreset(name){
 }
 
 function saveConfig(){
-  const data={products:selectedProducts.map(p=>p.id),budget:Number(budgetInput.value),mode,rgb:rgbLight.color.getHexString(),temperature:Number(document.getElementById('ds-temperature').value)};
+  const data={
+    products:selectedProducts.map(p=>p.id),
+    budget:Number(budgetInput.value),
+    mode,
+    rgb:rgbLight.color.getHexString(),
+    temperature:Number(document.getElementById('ds-temperature').value),
+    rendering:{
+      pbr:document.getElementById('ds-pbr').checked,
+      shadows:document.getElementById('ds-soft-shadows').checked,
+      hdri:document.getElementById('ds-hdri').checked,
+      reflection:document.getElementById('ds-reflection').checked,
+      grading:document.getElementById('ds-grading').checked,
+      saturation:Number(document.getElementById('ds-saturation').value),
+      contrast:Number(document.getElementById('ds-contrast').value),
+    },
+  };
   localStorage.setItem('deskstudio-config',JSON.stringify(data));toastMessage('Configuration saved');
 }
 function loadSavedConfig(){
@@ -402,6 +449,22 @@ function loadSavedConfig(){
     if(data.mode)setMode(data.mode);
     if(data.temperature)document.getElementById('ds-temperature').value=data.temperature;
     if(data.rgb)rgbLight?.color.set('#'+data.rgb);
+    if(data.rendering){
+      document.getElementById('ds-pbr').checked=data.rendering.pbr!==false;
+      document.getElementById('ds-soft-shadows').checked=data.rendering.shadows!==false;
+      document.getElementById('ds-hdri').checked=data.rendering.hdri!==false;
+      document.getElementById('ds-reflection').checked=data.rendering.reflection!==false;
+      document.getElementById('ds-grading').checked=data.rendering.grading!==false;
+      document.getElementById('ds-saturation').value=data.rendering.saturation||1.08;
+      document.getElementById('ds-contrast').value=data.rendering.contrast||1.08;
+      setPbrEnabled(document.getElementById('ds-pbr').checked);
+      setSoftShadows(document.getElementById('ds-soft-shadows').checked);
+      setHdriEnabled(document.getElementById('ds-hdri').checked);
+      setReflectionEnabled(document.getElementById('ds-reflection').checked);
+      setGradingEnabled(document.getElementById('ds-grading').checked);
+      gradingPass.uniforms.saturation.value=Number(document.getElementById('ds-saturation').value);
+      gradingPass.uniforms.contrast.value=Number(document.getElementById('ds-contrast').value);
+    }
     if(Array.isArray(data.products)){
       selectedProducts=[];placedObjects.forEach(o=>scene.remove(o));placedObjects=[];
       data.products.forEach((id,i)=>{const p=catalog.find(x=>Number(x.id)==Number(id))||FALLBACK_PRODUCTS.find(x=>x.id==Number(id));if(p){const o=createProductObject(p);o.userData.product=p;o.position.set((i%3-.8)*.75,.98,Math.floor(i/3)*-.55-.1);scene.add(o);placedObjects.push(o);selectedProducts.push(p)}})
@@ -412,6 +475,13 @@ function loadSavedConfig(){
 function shareConfig(){
   const ids=selectedProducts.map(p=>p.id).join(',');
   const url=new URL(location.href);url.searchParams.set('setup',ids);url.searchParams.set('budget',budgetInput.value);
+  url.searchParams.set('pbr',document.getElementById('ds-pbr').checked?'1':'0');
+  url.searchParams.set('shadow',document.getElementById('ds-soft-shadows').checked?'1':'0');
+  url.searchParams.set('hdri',document.getElementById('ds-hdri').checked?'1':'0');
+  url.searchParams.set('reflect',document.getElementById('ds-reflection').checked?'1':'0');
+  url.searchParams.set('grade',document.getElementById('ds-grading').checked?'1':'0');
+  url.searchParams.set('sat',document.getElementById('ds-saturation').value);
+  url.searchParams.set('contrast',document.getElementById('ds-contrast').value);
   history.replaceState({},'',url);navigator.clipboard?.writeText(url.href);toastMessage('Share URL copied');
 }
 async function addSetupToCart(){
@@ -429,6 +499,22 @@ function loadShared(){
   const ids=(new URLSearchParams(location.search).get('setup')||'').split(',').map(Number).filter(Boolean);
   if(ids.length){selectedProducts=[];placedObjects.forEach(o=>scene.remove(o));placedObjects=[];ids.forEach((id,i)=>{const p=catalog.find(x=>Number(x.id)==id)||FALLBACK_PRODUCTS.find(x=>x.id==id);if(p){const o=createProductObject(p);o.userData.product=p;o.position.set((i%3-.8)*.75,.98,Math.floor(i/3)*-.55-.1);scene.add(o);placedObjects.push(o);selectedProducts.push(p)}});updateSummary()}
   const budget=new URLSearchParams(location.search).get('budget');if(budget)budgetInput.value=budget;
+  const params=new URLSearchParams(location.search);
+  const readBool=(key,defaultValue)=>params.has(key)?params.get(key)==='1':defaultValue;
+  document.getElementById('ds-pbr').checked=readBool('pbr',true);
+  document.getElementById('ds-soft-shadows').checked=readBool('shadow',true);
+  document.getElementById('ds-hdri').checked=readBool('hdri',true);
+  document.getElementById('ds-reflection').checked=readBool('reflect',true);
+  document.getElementById('ds-grading').checked=readBool('grade',true);
+  document.getElementById('ds-saturation').value=params.get('sat')||'1.08';
+  document.getElementById('ds-contrast').value=params.get('contrast')||'1.08';
+  setPbrEnabled(document.getElementById('ds-pbr').checked);
+  setSoftShadows(document.getElementById('ds-soft-shadows').checked);
+  setHdriEnabled(document.getElementById('ds-hdri').checked);
+  setReflectionEnabled(document.getElementById('ds-reflection').checked);
+  setGradingEnabled(document.getElementById('ds-grading').checked);
+  gradingPass.uniforms.saturation.value=Number(document.getElementById('ds-saturation').value);
+  gradingPass.uniforms.contrast.value=Number(document.getElementById('ds-contrast').value);
 }
 
 function setMode(next){

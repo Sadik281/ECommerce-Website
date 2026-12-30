@@ -6,6 +6,7 @@ import { isLoggedIn } from './auth.js';
 import { updateCartBadge } from './navbar.js?v=4';
 import { addCartItem, escapeText } from './shop-api.js';
 import { productArt, wireProductImages } from './product-art.js';
+import { toggleWishlist } from './wishlist.js';
 
 const CATEGORY_TINTS = {
   Keyboards: 'bg-indigo-50/75',
@@ -50,13 +51,14 @@ export function renderProductCard(product) {
 
   return `
     <article class="premium-product-card">
+      <button type="button" data-wishlist="${product.id}" aria-label="Save ${escapeText(product.name)}" class="premium-wishlist">♥</button>
       <a href="product.html?id=${product.id}" class="premium-product-media ${tint}">
         ${media}
       </a>
       <div class="premium-product-info">
-        <span class="premium-product-brand">JONTRO SELECT · ${product.category || 'DESK GEAR'}</span>
-        <a href="product.html?id=${product.id}" class="premium-product-name">${product.name}</a>
-        <p class="premium-product-meta">★ ${rating} (${reviews}) · ${spec} · ${badge.text}</p>
+        <span class="premium-product-brand">JONTRO SELECT · ${escapeText(product.category || 'DESK GEAR')}</span>
+        <a href="product.html?id=${product.id}" class="premium-product-name">${escapeText(product.name)}</a>
+        <p class="premium-product-meta">★ ${rating} (${reviews}) · ${escapeText(spec)} · ${badge.text}</p>
         <div class="premium-product-bottom">
           <span class="premium-product-price">${formatBDT(product.price)}</span>
         <button
@@ -79,6 +81,18 @@ export function renderProductCard(product) {
 export function wireAddToCartButtons(container) {
   if (!container) return;
   wireProductImages(container);
+  container.querySelectorAll('[data-wishlist]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = Number(btn.dataset.wishlist);
+      const name = btn.closest('article')?.querySelector('.premium-product-name')?.textContent?.trim() || `Product ${id}`;
+      try {
+        await toggleWishlist({ id, name, category: '' });
+        btn.classList.toggle('active');
+      } catch (err) {
+        showToast(err.message || 'Could not update wishlist.', 'error');
+      }
+    });
+  });
   container.querySelectorAll('[data-add-to-cart]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const productId = Number(btn.getAttribute('data-add-to-cart'));

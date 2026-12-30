@@ -1,5 +1,5 @@
 // js/auth.js
-// Stores only the login token and user role in localStorage.
+import { BASE, MOCK } from './api.js';
 
 const TOKEN_KEY = 'token';
 const ROLE_KEY = 'role';
@@ -10,7 +10,11 @@ const ROLE_KEY = 'role';
  * @param {{role?: string}} user - user object returned by POST /auth/login
  */
 export function saveSession(token, user) {
-  localStorage.setItem(TOKEN_KEY, token);
+  if (MOCK && token === 'mock-jwt-token-jontro') {
+    localStorage.setItem(TOKEN_KEY, token);
+  } else {
+    localStorage.removeItem(TOKEN_KEY);
+  }
   localStorage.setItem(ROLE_KEY, (user && user.role) || 'customer');
 }
 
@@ -23,15 +27,25 @@ export function getRole() {
 }
 
 export function isLoggedIn() {
-  return Boolean(getToken());
+  return Boolean(getRole());
 }
 
 /**
  * Clear session and redirect to login page.
  */
-export function logout(redirectTo = 'login.html') {
+export async function logout(redirectTo = 'login.html') {
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(ROLE_KEY);
+  if (!MOCK) {
+    try {
+      await fetch(`${BASE}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch (error) {
+      console.error('Logout cookie could not be cleared:', error);
+    }
+  }
   if (redirectTo) {
     window.location.href = redirectTo;
   }

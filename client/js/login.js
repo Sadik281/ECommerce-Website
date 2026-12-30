@@ -73,16 +73,16 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify({ email, password }),
     });
 
-    if (!res || !res.token) {
+    if (!res || !res.user) {
       throw new Error('Invalid response from server.');
     }
 
     const user = res.user || { role: selectedRole };
+    saveSession(res.token, user);
     if (user.role === 'admin') {
       window.location.href = 'admin.html';
       return;
     }
-    saveSession(res.token, user);
 
     window.location.href = 'index.html';
   } catch (err) {
