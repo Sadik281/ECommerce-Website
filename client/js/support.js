@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { getRole, requireLogin } from './auth.js';
-import { renderNavbar } from './navbar.js';
+import { renderNavbar } from './navbar.js?v=3';
 
 requireLogin();
 renderNavbar();
@@ -20,10 +20,25 @@ async function loadList() {
   rows.forEach((row) => {
     const button = document.createElement('button');
     button.className = 'rounded-lg border border-slate-200 p-3 text-left hover:bg-blue-50';
-    button.innerHTML = `<strong>${row.sender_name} ↔ ${row.receiver_name}</strong><p class="text-xs text-slate-500 truncate">${row.last_message}</p>`;
+    const titleEl = document.createElement('strong');
+    titleEl.textContent = `${row.sender_name} ↔ ${row.receiver_name}`;
+    const preview = document.createElement('p');
+    preview.className = 'text-xs text-slate-500 truncate';
+    preview.textContent = row.last_message || '';
+    button.append(titleEl, preview);
     button.onclick = () => openConversation(row);
     list.append(button);
   });
+  const params = new URLSearchParams(window.location.search);
+  const senderId = params.get('sender_id');
+  const receiverId = params.get('receiver_id');
+  if (senderId && receiverId) {
+    const row = rows.find((item) =>
+      String(item.sender_id) === String(senderId) && String(item.receiver_id) === String(receiverId) ||
+      String(item.sender_id) === String(receiverId) && String(item.receiver_id) === String(senderId)
+    );
+    if (row) await openConversation(row);
+  }
 }
 
 async function openConversation(row) {
@@ -31,7 +46,16 @@ async function openConversation(row) {
   title.textContent = `${row.sender_name} ↔ ${row.receiver_name}`;
   const messages = await api('/messages/support/conversation?sender_id=' +
     encodeURIComponent(row.sender_id) + '&receiver_id=' + encodeURIComponent(row.receiver_id));
-  messagesEl.innerHTML = messages.map((m) => `<div class="mb-2 flex ${Number(m.sender_id) === Number(row.sender_id) ? 'justify-start' : 'justify-end'}"><div class="max-w-[80%] rounded-lg bg-slate-100 p-3">${m.body}</div></div>`).join('');
+  messagesEl.replaceChildren();
+  messages.forEach((m) => {
+    const wrapper = document.createElement('div');
+    wrapper.className = `mb-2 flex ${Number(m.sender_id) === Number(row.sender_id) ? 'justify-start' : 'justify-end'}`;
+    const bubble = document.createElement('div');
+    bubble.className = 'max-w-[80%] rounded-lg bg-slate-100 p-3';
+    bubble.textContent = m.body || '';
+    wrapper.append(bubble);
+    messagesEl.append(wrapper);
+  });
   messagesEl.scrollTop = messagesEl.scrollHeight;
 }
 

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head><link rel="icon" type="image/png" href="assets/favicon.png?v=3">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jontro 3D Builder — Premium Desk Studio</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <link rel="stylesheet" href="css/styles.css">
+
+  <link rel="stylesheet" href="css/deskstudio.css">
+</head>
+<body class="ds-body">
+  <header class="ds-topbar">
+    <a class="ds-brand" href="index.html" aria-label="Jontro home"><img src="assets/jontro-logo.png" alt="Jontro" class="ds-brand-logo"></a>
+    <div class="ds-top-actions">
+      <button id="ds-preset-btn" type="button">Presets</button>
+      <button id="ds-save-btn" type="button">Save</button>
+      <button id="ds-share-btn" type="button">Share</button>
+      <button id="ds-cart-btn" type="button">Add setup to cart</button>
+      <button id="ds-summary-open" type="button">Summary</button>
+    </div>
+  </header>
+
+  <main class="ds-shell">
+    <aside id="ds-library" class="ds-library">
+      <div class="ds-panel-head">
+        <div><small>Product library</small><h1>Build your desk</h1></div>
+        <button id="ds-library-close" type="button" aria-label="Collapse library">×</button>
+      </div>
+      <div id="ds-categories" class="ds-categories"></div>
+      <div id="ds-products" class="ds-products"></div>
+    </aside>
+
+    <section class="ds-viewport">
+      <div id="ds-canvas" class="ds-canvas"></div>
+      <div id="ds-webgl-fallback" class="ds-fallback" hidden>
+        <strong>3D preview unavailable</strong>
+        <span>Use a modern browser with WebGL enabled. Product controls remain available.</span>
+      </div>
+      <button id="ds-library-open" class="ds-library-open" type="button">Library</button>
+      <div class="ds-viewport-note">
+        <span id="ds-selected-name">Select an object</span>
+        <small>Drag to move · Scroll to zoom · Drag empty area to orbit</small>
+      </div>
+      <div class="ds-object-controls">
+        <button id="ds-rotate-left" type="button">↶</button>
+        <button id="ds-rotate-right" type="button">↷</button>
+        <label>Color <input id="ds-color" type="color" value="#2a3139"></label>
+        <button id="ds-remove" type="button">Remove</button>
+        <label>Material <select id="ds-material"><option value="matte">Matte</option><option value="metal">Metal</option><option value="gloss">Gloss</option></select></label>
+      </div>
+      <div id="ds-preset-panel" class="ds-preset-panel" hidden></div>
+    </section>
+
+    <aside id="ds-summary" class="ds-summary">
+      <div class="ds-summary-head"><small>Live setup</small><strong id="ds-total">৳0</strong></div>
+      <div class="ds-budget">
+        <label for="ds-budget">Budget <span id="ds-budget-label">৳100,000</span></label>
+        <input id="ds-budget" type="range" min="20000" max="300000" step="5000" value="100000">
+        <div class="ds-budget-track"><span id="ds-budget-bar"></span></div>
+      </div>
+      <div id="ds-selected-list" class="ds-selected-list"></div>
+      <div class="ds-lighting">
+        <h2>Lighting Studio</h2>
+        <label>RGB <input id="ds-rgb" type="color" value="#6b5cff"></label>
+        <label>Intensity <input id="ds-intensity" type="range" min="0" max="3" step=".1" value="1.2"></label>
+        <label>Warm / Cool <input id="ds-temperature" type="range" min="0" max="100" value="55"></label>
+        <label>Desk ambience <input id="ds-ambience" type="range" min="0" max="2" step=".1" value=".8"></label>
+        <div class="ds-mode-buttons">
+          <button type="button" data-mode="day">Day</button>
+          <button type="button" data-mode="night" class="active">Night</button>
+        </div>
+      </div>
+      <div class="ds-rendering">
+        <h2>Rendering Studio</h2>
+        <label class="ds-render-toggle">PBR materials <input id="ds-pbr" type="checkbox" checked></label>
+        <label class="ds-render-toggle">Soft shadows <input id="ds-soft-shadows" type="checkbox" checked></label>
+        <label class="ds-render-toggle">HDRI lighting <input id="ds-hdri" type="checkbox" checked></label>
+        <label class="ds-render-toggle">Planar reflection <input id="ds-reflection" type="checkbox" checked></label>
+        <label class="ds-render-toggle">Color grading <input id="ds-grading" type="checkbox" checked></label>
+        <label>Grading saturation <input id="ds-saturation" type="range" min=".7" max="1.4" step=".01" value="1.08"></label>
+        <label>Grading contrast <input id="ds-contrast" type="range" min=".8" max="1.35" step=".01" value="1.08"></label>
+        <small id="ds-render-status">HDRI loading…</small>
+      </div>
+      <button id="ds-clear" type="button" class="ds-clear">Clear setup</button>
+    </aside>
+  </main>
+
+  <div id="ds-toast" class="ds-toast" role="status"></div>
+  <script type="module" src="js/deskstudio.js?v=6"></script>
+  <script type="module" src="js/global-effects.js"></script>
+</body>
+</html>

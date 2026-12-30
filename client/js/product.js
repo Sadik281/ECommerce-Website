@@ -3,13 +3,15 @@
 
 import { api, formatBDT, showToast } from './api.js';
 import { isLoggedIn } from './auth.js';
-import { updateCartBadge } from './navbar.js';
+import { updateCartBadge } from './navbar.js?v=3';
 import { addCartItem } from './shop-api.js';
 import { productArt, wireProductImages } from './product-art.js';
 import { getStockBadge, renderProductCard, wireAddToCartButtons } from './product-card.js';
+import { toggleWishlist } from './wishlist.js';
 
 const statusEl = document.getElementById('product-status');
 const detailEl = document.getElementById('product-detail');
+const wishlistToggle = document.getElementById('wishlist-toggle');
 const mediaEl = document.getElementById('product-media');
 const catEl = document.getElementById('product-category');
 const stockBadgeEl = document.getElementById('product-stock-badge');
@@ -118,6 +120,16 @@ addBtn.addEventListener('click', async () => {
   } finally {
     addBtn.disabled = false;
     addBtn.textContent = orig;
+  }
+});
+
+wishlistToggle?.addEventListener('click', async () => {
+  if (!currentProduct) return;
+  try {
+    const saved = await toggleWishlist(currentProduct);
+    wishlistToggle.textContent = saved ? '♥ Saved' : '♡ Save';
+  } catch (err) {
+    showToast(err.message || 'Could not update wishlist.', 'error');
   }
 });
 

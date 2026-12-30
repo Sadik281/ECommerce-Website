@@ -1,0 +1,39 @@
+name: Jontro tests
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: ecommerce_db
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: root
+      DB_NAME: ecommerce_db
+      JWT_SECRET: ci_test_secret
+      PORT: 5010
+      CORS_ORIGINS: http://localhost:8000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: mysql -h127.0.0.1 -uroot -proot ecommerce_db < server/schema.sql
+      - run: npm --prefix server ci
+      - run: npm --prefix server audit --omit=dev
+      - run: npm --prefix server test
+      - run: node --test client/tests/shop.test.mjs client/tests/catalog.test.mjs

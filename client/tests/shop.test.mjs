@@ -51,6 +51,17 @@ test('cart, checkout, order detail and payment demo flow', async () => {
 
 test('demo data is saved across navigation', async () => {
   const reloaded = await import('../js/mocks.js?reload=1');
-  assert.equal((await reloaded.handleMockRequest('/orders')).length, 1);
+  assert.equal((await reloaded.handleMockRequest('/orders')).length, 2);
   assert.deepEqual((await reloaded.handleMockRequest('/cart')).items, []);
+});
+
+test('admin stats and products mock endpoints work', async () => {
+  const stats = await api('/admin/stats');
+  assert.equal(typeof stats.totalUsers, 'number');
+  assert.equal(typeof stats.totalProducts, 'number');
+  assert.equal(typeof stats.totalOrders, 'number');
+  assert.equal(typeof stats.totalRevenue, 'number');
+
+  const products = await api('/admin/products');
+  assert.ok(Array.isArray(products) && products.length > 0);
 });

@@ -6,6 +6,7 @@ import { isLoggedIn } from './auth.js';
 import { updateCartBadge } from './navbar.js';
 import { addCartItem, escapeText } from './shop-api.js';
 import { productArt, wireProductImages } from './product-art.js';
+import { toggleWishlist } from './wishlist.js';
 
 const CATEGORY_TINTS = {
   Keyboards: 'bg-indigo-50/75',
@@ -48,22 +49,23 @@ export function renderProductCard(product) {
     : productArt(product);
 
   return `
-    <article class="jontro-card jontro-card-hover p-4 flex flex-col">
-      <a href="product.html?id=${product.id}" class="block rounded-xl ${tint} h-40 mb-4 flex items-center justify-center overflow-hidden">
+    <article class="jontro-card jontro-card-hover relative p-4 flex flex-col">
+      <button type="button" data-wishlist="${product.id}" aria-label="Save ${escapeText(product.name)}" class="absolute right-3 top-3 z-10 rounded-full bg-white/90 p-2 text-slate-700 shadow-sm hover:text-blue-700">♥</button>
+      <a href="product.html?id=${product.id}" class="relative block rounded-xl ${tint} h-40 mb-4 flex items-center justify-center overflow-hidden">
         ${media}
       </a>
 
       <div class="flex items-center justify-between gap-2 mb-1.5">
-        <span class="text-xs font-medium text-slate-500">${product.category || 'Desk gear'}</span>
+        <span class="text-xs font-medium text-slate-500">${escapeText(product.category || 'Desk gear')}</span>
         <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${badge.cls}">${badge.text}</span>
       </div>
 
       <a href="product.html?id=${product.id}" class="text-sm font-bold text-slate-900 hover:text-blue-700 transition-colors leading-snug mb-1 line-clamp-1">
-        ${product.name}
+        ${escapeText(product.name)}
       </a>
 
       <p class="text-xs text-slate-500 mb-4">
-        <span class="text-slate-700">★ ${rating}</span> (${reviews}) · ${spec}
+        <span class="text-slate-700">★ ${rating}</span> (${reviews}) · ${escapeText(spec)}
       </p>
 
       <div class="mt-auto flex items-center justify-between gap-2">
@@ -85,12 +87,34 @@ export function renderProductCard(product) {
   `;
 }
 
+export function renderCompactProductCard(product) {
+  const card = renderProductCard(product);
+  return card
+    .replace('jontro-card jontro-card-hover p-4', 'jontro-card jontro-card-hover compact-card')
+    .replace('block rounded-xl ', 'compact-media block rounded-xl ')
+    .replace('h-40 mb-4', 'mb-3')
+    .replace(/text-lg font-extrabold/g, 'compact-price text-base font-extrabold')
+    .replace('h-8 px-3.5', 'h-8 px-2.5');
+}
+
 /**
  * Attach click handlers to all [data-add-to-cart] buttons inside container.
  */
 export function wireAddToCartButtons(container) {
   if (!container) return;
   wireProductImages(container);
+  container.querySelectorAll('[data-wishlist]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const id = Number(btn.dataset.wishlist);
+      const name = btn.closest('article')?.querySelector('a.text-sm')?.textContent?.trim() || `Product ${id}`;
+      try {
+        await toggleWishlist({ id, name, category: '' });
+        btn.classList.toggle('text-blue-700');
+      } catch (err) {
+        showToast(err.message || 'Could not update wishlist.', 'error');
+      }
+    });
+  });
   container.querySelectorAll('[data-add-to-cart]').forEach((btn) => {
     btn.addEventListener('click', async () => {
       const productId = Number(btn.getAttribute('data-add-to-cart'));

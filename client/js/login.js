@@ -3,6 +3,9 @@
 
 import { api } from './api.js';
 import { saveSession } from './auth.js';
+import { renderNavbar } from './navbar.js?v=3';
+
+renderNavbar();
 
 const form = document.getElementById('login-form');
 const emailInput = document.getElementById('email');
@@ -70,16 +73,16 @@ form.addEventListener('submit', async (e) => {
       body: JSON.stringify({ email, password }),
     });
 
-    if (!res || !res.token) {
+    if (!res || !res.user) {
       throw new Error('Invalid response from server.');
     }
 
     const user = res.user || { role: selectedRole };
+    saveSession(res.token, user);
     if (user.role === 'admin') {
       window.location.href = 'admin.html';
       return;
     }
-    saveSession(res.token, user);
 
     window.location.href = 'index.html';
   } catch (err) {

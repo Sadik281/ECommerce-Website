@@ -1,4 +1,5 @@
-import { api, formatBDT } from './api.js';
+import { api, formatBDT, MOCK } from './api.js';
+import { getRole } from './auth.js';
 import { dateLabel, escapeText } from './shop-api.js';
 import { startPrivatePage, statusMessage, summaryLine } from './shop-view.js';
 
@@ -38,7 +39,7 @@ async function loadOrder() {
     order.status === 'In transit' ? 'Estimated arrival: 24–48 hours' :
     'Estimated arrival: 2–4 business days';
   document.getElementById('order-total').textContent = formatBDT(order.total);
-  pay.hidden = order.status !== 'Placed';
+  pay.hidden = order.status !== 'Placed' || (!MOCK && getRole() !== 'admin');
   document.getElementById('order-layout').hidden = false;
   statusMessage('');
 }

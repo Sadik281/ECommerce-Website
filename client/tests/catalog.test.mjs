@@ -15,6 +15,12 @@ globalThis.fetch = async (url) => {
   const page = Number(params.get('page'));
   requests.push({ category, page });
   const filtered = products.filter((product) => !category || product.category === category);
+  if (new URL(url).pathname === '/api/products/count') {
+    return {
+      ok: true,
+      text: async () => JSON.stringify({ total: filtered.length }),
+    };
+  }
   return {
     ok: true,
     text: async () => JSON.stringify(filtered.slice((page - 1) * 12, page * 12)),
@@ -26,6 +32,6 @@ const { loadCatalog } = await import('../js/shop-api.js');
 test('loads every 12-row API page for each selected category', async () => {
   const result = await loadCatalog({ categories: ['Books', 'Electronics'] });
   assert.equal(result.length, 27);
-  assert.deepEqual(requests.filter((r) => r.category === 'Books').map((r) => r.page), [1, 2]);
-  assert.deepEqual(requests.filter((r) => r.category === 'Electronics').map((r) => r.page), [1, 2]);
+  assert.deepEqual(requests.filter((r) => r.category === 'Books').map((r) => r.page).filter((page) => page > 0), [1, 2]);
+  assert.deepEqual(requests.filter((r) => r.category === 'Electronics').map((r) => r.page).filter((page) => page > 0), [1, 2]);
 });

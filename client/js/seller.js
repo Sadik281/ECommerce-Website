@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { requireSeller } from './auth.js';
-import { renderNavbar } from './navbar.js';
+import { renderNavbar } from './navbar.js?v=3';
 
 requireSeller();
 renderNavbar();
@@ -40,7 +40,7 @@ function renderProducts() {
     row.className = stock < 5 ? 'bg-amber-50' : '';
     row.innerHTML = `
       <td class="px-2 py-3 break-words">${escapeHtml(product.name)}</td>
-      <td class="px-2 py-3">$${Number(product.price).toFixed(2)}</td>
+      <td class="px-2 py-3">৳${Number(product.price).toLocaleString('en-US')}</td>
       <td class="px-2 py-3"><input type="number" min="0" step="1" value="${stock}" data-stock-id="${product.id}" class="w-full max-w-20 border border-slate-300 rounded-lg px-2 py-1 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"></td>
       <td class="px-2 py-3">
         <div class="flex flex-col gap-1 sm:flex-row">
@@ -86,7 +86,8 @@ form.addEventListener('submit', async (event) => {
     price,
     category: document.getElementById('category').value.trim(),
     stock,
-    image_url: document.getElementById('image-url').value.trim()
+    image_url: document.getElementById('image-url').value.trim(),
+    model_url: document.getElementById('model-url').value.trim()
   };
   const message = document.getElementById('product-message');
   try {
@@ -118,6 +119,7 @@ rows.addEventListener('click', async (event) => {
     document.getElementById('stock').value = product.stock || 0;
     document.getElementById('category').value = product.category || '';
     document.getElementById('image-url').value = product.image_url || '';
+    document.getElementById('model-url').value = product.model_url || '';
     document.getElementById('description').value = product.description || '';
     document.getElementById('form-title').textContent = 'Edit product';
     document.getElementById('save-button').textContent = 'Save changes';

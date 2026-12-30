@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const MAX_QUANTITY = 999;
 const pool = require('../db');
 const { verifyToken } = require('../middleware/auth');
 
@@ -37,7 +38,7 @@ router.get('/', async (req, res) => {
 router.post('/', async (req, res) => {
   const { productId, quantity } = req.body || {};
   const parsedProductId = parseProductId(productId);
-  if (!parsedProductId || !isPositiveInteger(quantity)) {
+  if (!parsedProductId || !isPositiveInteger(quantity) || quantity > MAX_QUANTITY) {
     return res.status(400).json({ message: 'Product ID and positive integer quantity are required' });
   }
 
@@ -94,7 +95,7 @@ router.post('/', async (req, res) => {
 router.put('/:productId', async (req, res) => {
   const productId = parseProductId(req.params.productId);
   const { quantity } = req.body || {};
-  if (!productId || !isPositiveInteger(quantity)) {
+  if (!productId || !isPositiveInteger(quantity) || quantity > MAX_QUANTITY) {
     return res.status(400).json({ message: 'Product ID and positive integer quantity are required' });
   }
 

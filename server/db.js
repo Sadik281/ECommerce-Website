@@ -9,6 +9,9 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME,
   // Required for local MySQL 8 caching_sha2_password without TLS (use ssl in production)
   allowPublicKeyRetrieval: true,
+  ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: true } : undefined,
+  enableKeepAlive: true,
+  keepAliveInitialDelay: 10000,
   waitForConnections: true,
   connectionLimit: 10,
 });
