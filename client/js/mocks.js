@@ -238,8 +238,8 @@ export async function handleMockRequest(path, options = {}) {
     return {
       token: 'mock-jwt-token-jontro',
       user: {
-        id: role === 'seller' ? 99 : 1,
-        name: role === 'seller' ? 'Jontro Verified Seller' : 'Shakib Ahmed',
+        id: role === 'seller' ? 99 : role === 'admin' ? 100 : 1,
+        name: role === 'seller' ? 'Jontro Verified Seller' : role === 'admin' ? 'Jontro Admin' : 'Shakib Ahmed',
         email: body.email || 'user@jontro.bd',
         role,
       },

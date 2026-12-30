@@ -3,9 +3,9 @@
 
 import { api, showToast } from './api.js';
 import { isLoggedIn } from './auth.js';
-import { updateCartBadge } from './navbar.js';
+import { updateCartBadge } from './navbar.js?v=4';
 import { addCartItem } from './shop-api.js';
-import { renderProductCard, wireAddToCartButtons } from './product-card.js';
+import { renderProductCard, wireAddToCartButtons } from './premium-product-card.js';
 
 const gridEl = document.getElementById('featured-grid');
 const statusEl = document.getElementById('featured-status');
@@ -66,11 +66,9 @@ if (pillsContainer) {
     const category = pill.getAttribute('data-category') || '';
 
     pillsContainer.querySelectorAll('.cat-pill').forEach((btn) => {
-      btn.className =
-        'cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-slate-300 shrink-0 transition';
+      btn.className = 'cat-pill premium-btn secondary';
     });
-    pill.className =
-      'cat-pill h-9 px-4 rounded-full text-xs font-semibold bg-slate-900 text-white shrink-0 transition';
+    pill.className = 'cat-pill premium-btn acid';
 
     renderFeatured(category);
   });

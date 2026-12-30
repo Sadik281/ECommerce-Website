@@ -1,6 +1,6 @@
 import { api } from './api.js';
 import { requireSeller } from './auth.js';
-import { renderNavbar } from './navbar.js';
+import { renderNavbar } from './navbar.js?v=3';
 
 requireSeller();
 renderNavbar();

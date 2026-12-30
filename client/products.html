@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><link rel="icon" type="image/png" href="assets/favicon.png?v=3">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Product catalog — Jontro</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/styles.css" />
+
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="navbar"></div>
@@ -146,7 +147,7 @@
       <section class="lg:col-span-9">
         <div id="catalog-status" class="hidden text-sm text-slate-500 py-14 text-center jontro-card"></div>
 
-        <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        <div id="catalog-grid" class="premium-product-grid">
           <!-- Cards injected by js/products.js -->
         </div>
 
@@ -174,7 +175,8 @@
 
   <div id="footer"></div>
 
-  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/navbar.js?v=3"></script>
   <script type="module" src="js/products.js"></script>
+  <script type="module" src="js/global-effects.js"></script>
 </body>
 </html>

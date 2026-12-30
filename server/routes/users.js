@@ -28,8 +28,11 @@ router.get('/me', verifyToken, async (req, res) => {
 router.put('/me', verifyToken, async (req, res) => {
   try {
     const { name, currentPassword, newPassword } = req.body || {};
+    const body = req.body || {};
+    const hasName = Object.prototype.hasOwnProperty.call(body, 'name');
+    const hasNewPassword = Object.prototype.hasOwnProperty.call(body, 'newPassword');
 
-    if (!name && !newPassword) {
+    if (!hasName && !hasNewPassword) {
       return res.status(400).json({ message: 'Nothing to update.' });
     }
 
@@ -43,12 +46,12 @@ router.put('/me', verifyToken, async (req, res) => {
     }
 
     const user = rows[0];
-    const updatedName = name ? String(name).trim() : user.name;
-    if (!updatedName) {
+    const updatedName = hasName ? String(name ?? '').trim() : user.name;
+    if (hasName && !updatedName) {
       return res.status(400).json({ message: 'Name cannot be empty.' });
     }
 
-    if (newPassword) {
+    if (hasNewPassword) {
       if (!currentPassword) {
         return res.status(400).json({ message: 'Current password is required to set a new password.' });
       }
@@ -58,7 +61,7 @@ router.put('/me', verifyToken, async (req, res) => {
 
       const isMatch = await bcrypt.compare(String(currentPassword), user.password_hash);
       if (!isMatch) {
-        return res.status(401).json({ message: 'Current password is incorrect.' });
+        return res.status(400).json({ message: 'Current password is incorrect.' });
       }
 
       const newHash = await bcrypt.hash(String(newPassword), 10);

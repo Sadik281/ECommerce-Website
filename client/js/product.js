@@ -3,7 +3,7 @@
 
 import { api, formatBDT, showToast } from './api.js';
 import { isLoggedIn } from './auth.js';
-import { updateCartBadge } from './navbar.js';
+import { updateCartBadge } from './navbar.js?v=3';
 import { addCartItem } from './shop-api.js';
 import { productArt, wireProductImages } from './product-art.js';
 import { getStockBadge, renderProductCard, wireAddToCartButtons } from './product-card.js';

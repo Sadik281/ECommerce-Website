@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <link rel="icon" type="image/png" href="assets/favicon.png?v=3">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Admin Dashboard - Jontro</title>
@@ -10,8 +11,12 @@
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-900">
   <div id="navbar"></div>
   <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-24">
-    <div class="mb-5 flex items-end justify-between gap-3">
-      <div><p class="text-xs font-bold uppercase tracking-wide text-blue-700">Administration</p><h1 class="mt-1 text-3xl font-extrabold">Admin dashboard</h1></div>
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-wide text-blue-700">Administration</p>
+        <h1 class="mt-1 text-3xl font-extrabold">Admin dashboard</h1>
+      </div>
+      <a href="support.html" class="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white">Open support inbox</a>
     </div>
     <nav class="mb-5 flex gap-2 overflow-x-auto border-b border-slate-200" aria-label="Admin sections">
       <button type="button" data-admin-tab="overview" class="admin-tab border-b-2 border-blue-700 px-3 py-3 text-sm font-bold text-blue-700">Overview</button>
@@ -28,5 +33,6 @@
   <div id="footer"></div>
   <script type="module" src="js/navbar.js"></script>
   <script type="module" src="js/admin.js"></script>
+  <script type="module" src="js/global-effects.js"></script>
 </body>
 </html>

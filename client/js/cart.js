@@ -1,7 +1,7 @@
 import { api, formatBDT } from './api.js';
 import { cartProductId, escapeText } from './shop-api.js';
 import { startPrivatePage, statusMessage, thumbnail } from './shop-view.js';
-import { updateCartBadge } from './navbar.js';
+import { updateCartBadge } from './navbar.js?v=3';
 
 const layout = document.getElementById('cart-layout');
 const list = document.getElementById('cart-items');

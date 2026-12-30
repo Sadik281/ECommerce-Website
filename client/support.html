@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><link rel="icon" type="image/png" href="assets/favicon.png?v=3"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Support Inbox — Jontro</title><script src="https://cdn.tailwindcss.com"></script><link rel="stylesheet" href="css/styles.css"></head>
+<body class="min-h-screen bg-slate-50 text-slate-900">
+  <div id="navbar"></div>
+  <main class="mx-auto max-w-7xl p-4">
+    <h1 class="text-3xl font-extrabold mb-5">Messages & support</h1>
+    <div class="grid gap-4 md:grid-cols-[280px_1fr]">
+      <aside class="jontro-card p-4"><h2 class="font-bold mb-3">Conversations</h2><div id="support-list" class="grid gap-2">Loading...</div></aside>
+      <section class="jontro-card min-h-[520px] p-4 flex flex-col">
+        <h2 id="support-title" class="font-bold border-b pb-3">Select a conversation</h2>
+        <div id="support-messages" class="flex-1 overflow-y-auto py-4"></div>
+        <form id="support-form" class="flex gap-2"><input id="support-input" class="flex-1 rounded-lg border border-slate-300 px-3 py-2" placeholder="Write a reply"><button id="support-send" class="rounded-lg bg-blue-700 px-5 py-2 text-white font-semibold" disabled>Send</button></form>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="js/support.js"></script>
+  <script type="module" src="js/global-effects.js"></script>
+</body>
+</html>

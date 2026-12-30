@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const pool = require('../db');
-const { requireAuth } = require('../middleware/auth');
+const { verifyToken } = require('../middleware/auth');
 
 function parseProductId(value) {
   const productId = Number(value);
@@ -12,7 +12,7 @@ function isPositiveInteger(value) {
   return typeof value === 'number' && Number.isInteger(value) && value > 0;
 }
 
-router.use(requireAuth);
+router.use(verifyToken);
 
 router.get('/', async (req, res) => {
   try {

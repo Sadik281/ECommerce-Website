@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head><link rel="icon" type="image/png" href="assets/favicon.png?v=3">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Order details — Jontro</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="css/styles.css">
+
 </head>
 <body class="min-h-screen flex flex-col">
   <div id="navbar"></div>
@@ -14,11 +15,12 @@
     <p id="shop-status" class="shop-status" role="status">Loading order…</p>
     <div id="order-layout" class="shop-layout" hidden>
       <section class="shop-stack"><div class="shop-panel"><h2>Items</h2><div id="order-items" class="shop-stack"></div></div><div class="shop-panel"><h2>Status timeline</h2><div id="order-events" class="shop-stack"></div></div></section>
-      <aside class="shop-panel shop-summary"><h2>Order summary</h2><div id="order-shipping"></div><div class="shop-row"><span>Total</span><strong id="order-total"></strong></div><button id="pay-order" class="shop-primary" type="button" hidden>Mark as paid</button><p id="pay-error" class="shop-error" role="alert" hidden></p></aside>
+      <aside class="shop-panel shop-summary"><h2>Order summary</h2><div id="order-shipping"></div><p id="order-eta" class="shop-muted"></p><div class="shop-row"><span>Total</span><strong id="order-total"></strong></div><button id="pay-order" class="shop-primary" type="button" hidden>Mark as paid</button><p id="pay-error" class="shop-error" role="alert" hidden></p></aside>
     </div>
   </main>
   <div id="footer"></div>
-  <script type="module" src="js/navbar.js"></script>
+  <script type="module" src="js/navbar.js?v=3"></script>
   <script type="module" src="js/order-detail.js"></script>
+  <script type="module" src="js/global-effects.js"></script>
 </body>
 </html>

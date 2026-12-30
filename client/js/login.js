@@ -3,6 +3,9 @@
 
 import { api } from './api.js';
 import { saveSession } from './auth.js';
+import { renderNavbar } from './navbar.js?v=3';
+
+renderNavbar();
 
 const form = document.getElementById('login-form');
 const emailInput = document.getElementById('email');
@@ -75,6 +78,10 @@ form.addEventListener('submit', async (e) => {
     }
 
     const user = res.user || { role: selectedRole };
+    if (user.role === 'admin') {
+      window.location.href = 'admin.html';
+      return;
+    }
     saveSession(res.token, user);
 
     window.location.href = 'index.html';
