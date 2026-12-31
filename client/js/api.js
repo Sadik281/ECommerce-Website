@@ -2,10 +2,10 @@
 // Shared API helper for Jontro frontend.
 // Open any page with ?mock=1 for a demo session, or ?mock=0 to return to live data.
 
-const configuredBase = '__JONTRO_API_BASE__';
-export const BASE = configuredBase && configuredBase !== '__JONTRO_API_BASE__'
-  ? configuredBase
-  : 'http://localhost:5000/api';
+const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+export const BASE = isLocal
+  ? 'http://localhost:5000/api'
+  : 'https://jontro-backend-pnr7.onrender.com/api';
 const mockSetting = new URLSearchParams(window.location.search).get('mock');
 if (mockSetting === '1' || mockSetting === '0') {
   sessionStorage.setItem('jontro-mock', mockSetting);
