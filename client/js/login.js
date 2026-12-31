@@ -77,7 +77,16 @@ form.addEventListener('submit', async (e) => {
       throw new Error('Invalid response from server.');
     }
 
-    const user = res.user || { role: selectedRole };
+    if (selectedRole === 'customer' && res.user.role !== 'customer') {
+      await api('/auth/logout', { method: 'POST' }).catch(() => {});
+      throw new Error('Please use the Seller / Admin tab to sign in.');
+    }
+    if (selectedRole !== 'customer' && res.user.role === 'customer') {
+      await api('/auth/logout', { method: 'POST' }).catch(() => {});
+      throw new Error('Please use the Customer tab to sign in.');
+    }
+
+    const user = res.user;
     saveSession(res.token, user);
     if (user.role === 'admin') {
       window.location.href = 'admin.html';
